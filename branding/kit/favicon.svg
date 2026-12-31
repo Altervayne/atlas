@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Atlas</title>
+  <rect width="16" height="16" rx="3" fill="#14161b"/>
+  <path fill="#ffffff" d="M1,1H3V3H1Z M4,1H8V3H4Z M9,1H15V3H9Z M1,4H3V8H1Z M1,9H3V15H1Z M9,11L11,9H15V15H9Z"/>
+  <path fill="#ff5a14" d="M4,16V10L10,4H16V8H11.5L8,11.5V16Z"/>
+</svg>

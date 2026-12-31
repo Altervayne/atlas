@@ -1,0 +1,7 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: audience
+description: The people the product is for: the audience agent that judges screens and copy as a first-time visitor, the user-stories skill, and the audience standard (personas in .atlas/overview/audience.md, stories with acceptance criteria).
+gives: A reviewer meets your screens and copy the way a first-time visitor would, and your features get user stories with acceptance criteria anyone can check.
+when: strangers must be won over: a public site, a product people sign up for or buy, anything judged in the first ten seconds.
+needs: core

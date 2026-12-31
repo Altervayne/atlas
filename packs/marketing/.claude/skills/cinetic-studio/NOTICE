@@ -1,0 +1,6 @@
+Cinetic Studio 3.1.0, from https://github.com/Leonxlnx/cinetic (skills/cinetic-studio), MIT license (LICENSE beside this file).
+Copied 2026-12-31 into the agentic toolkit's Marketing pack. Left out: agents/openai.yaml (Codex only), the Cinetic 2 Remotion kit, the examples, docs and evals.
+
+Changed from upstream, to reapply when a new release is copied in:
+- scripts/canvas_movie.py: the --channel option is removed, so the Canvas renderer always uses Playwright's own Chromium, never an installed Chrome or Edge.
+- references/tools.md: the sentence recommending --channel chrome is removed.

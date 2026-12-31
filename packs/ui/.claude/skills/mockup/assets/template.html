@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup - TOPIC</title>
+<!--
+  Mockup: TOPIC. Date: YYYY-MM-DD.
+  Answers: the questions listed in MOCKUP.scenes below.
+  Tokens copied from: PATH/TO/THE/APP/STYLESHEET
+  Opens by double-click: no build step, no network requests. shell.css and shell.js beside this file
+  draw the chrome (switchers, controls, notes, decisions, feedback); do not edit them, configure MOCKUP.
+-->
+<link rel="stylesheet" href="shell.css">
+<style>
+  /* -- App tokens: copied from the app's stylesheet named above, never invented -- */
+  .app[data-theme="light"] {
+    --bg: #ffffff; --surface: #f5f5f5; --border: #dddddd; --text: #1a1a1a; --muted: #666666;
+    --accent: #2f6fde; --radius: 6px; --font: system-ui, sans-serif;
+  }
+  .app[data-theme="dark"] {
+    --bg: #1b1b1b; --surface: #252525; --border: #3a3a3a; --text: #eeeeee; --muted: #999999;
+    --accent: #6b9cff; --radius: 6px; --font: system-ui, sans-serif;
+  }
+
+  /* -- The app frame: only what a user would see. The shell sets its size from MOCKUP.frames -- */
+  .app { background: var(--bg); color: var(--text); font-family: var(--font); border: 1px solid #bbb; border-radius: 8px;
+         overflow: hidden; display: grid; grid-template-rows: 36px 1fr; box-sizing: border-box; }
+  .app .menubar { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; gap: 16px; }
+  .app .body { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+  .app .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 12px; }
+  .app .main { padding: 16px; overflow: auto; }
+
+  /* -- What the controls change: a choice or toggle sets data-<id> on .app; a css control sets a variable -- */
+  .app .proposed { display: grid; gap: var(--gap, 12px); padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+  .app[data-density="compact"] .proposed { padding: 6px; }
+  .app .proposed button { background: var(--accent); color: #fff; border: 0; border-radius: var(--radius); padding: 6px 12px; justify-self: start; }
+</style>
+</head>
+<body>
+
+<div class="app" data-theme="light">
+  <div class="menubar">File Edit View</div>
+  <div class="body">
+    <div class="sidebar">Existing sidebar</div>
+    <div class="main">
+
+      <section data-scene="scene-1">
+        <div data-state="empty">
+          <p>Existing content, drawn as it is today.</p>
+          <div class="proposed is-new" data-note="1">
+            <strong data-bind="heading">Proposed component</strong>
+            <span>Nothing here yet.</span>
+            <button type="button" data-note="2">Add the first item</button>
+          </div>
+        </div>
+        <div data-state="filled">
+          <p>Existing content, drawn as it is today.</p>
+          <div class="proposed is-new" data-note="1">
+            <strong data-bind="heading">Proposed component</strong>
+            <span>Three items, the last one selected.</span>
+          </div>
+        </div>
+      </section>
+
+      <section data-scene="scene-2">
+        <div data-state="default">
+          <div class="proposed is-new" data-note="1">Second flow.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // The whole mockup, for the shell. Ids match the data-scene and data-state attributes above;
+  // notes are numbered in order and point at the elements with the same data-note number.
+  window.MOCKUP = {
+    title: 'TOPIC',
+    // Window sizes to try the design at; the first one opens.
+    frames: [
+      { id: 'desktop', label: 'Desktop', width: 1280, height: 800 },
+      { id: 'narrow', label: 'Narrow', width: 900, height: 700 },
+    ],
+    scenes: [
+      {
+        id: 'scene-1',
+        title: 'Scene 1 - FLOW NAME',
+        question: 'Which question does this scene settle?',
+        states: [{ id: 'empty', label: 'Empty' }, { id: 'filled', label: 'Filled' }],
+        notes: ['What the reviewer should look at first.', '<span class="simulated">Simulated:</span> anything faked here.'],
+      },
+      {
+        id: 'scene-2',
+        title: 'Scene 2 - FLOW NAME',
+        question: 'Which question does this scene settle?',
+        states: [{ id: 'default', label: 'Default' }],
+        notes: ['Annotation.'],
+      },
+    ],
+    // Things the owner can adjust live. choice and toggle set data-<id> on .app; css sets a variable
+    // on .app (with unit); text with bind replaces every [data-bind] with the same name. scenes limits one.
+    controls: [
+      { id: 'density', label: 'Density', type: 'choice', options: [{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }] },
+      { id: 'gap', label: 'Spacing', type: 'range', min: 4, max: 24, step: 2, default: 12, unit: 'px', css: '--gap' },
+      { id: 'heading', label: 'Heading text', type: 'text', bind: 'heading', default: 'Proposed component', scenes: ['scene-1'] },
+    ],
+    // The open questions the owner answers in the Decide tab; they come back in the feedback export.
+    decisions: [
+      { id: 'placement', question: 'Where does the component live?', options: ['In the main pane', 'In the sidebar'], scene: 'scene-1' },
+    ],
+  };
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

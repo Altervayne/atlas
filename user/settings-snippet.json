@@ -1,0 +1,47 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/require-agent-model.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/git-policy.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/require-playwright.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-handoff.sh\" prompt"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-handoff.sh\" prefs"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/session-handoff.sh\" note"
+          }
+        ]
+      }
+    ]
+  }
+}

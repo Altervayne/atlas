@@ -1,0 +1,7 @@
+/* The project's own look for its animated frames: fonts and the variables every film may use.
+   Copy the real values from the project's stylesheet (name the file here); never load a web font from
+   the network. Films use var(--film-sans) and var(--film-mono) for text. */
+:root {
+  --film-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --film-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}

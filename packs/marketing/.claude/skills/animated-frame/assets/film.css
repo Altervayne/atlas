@@ -1,0 +1,6 @@
+/* What every animated frame shares. Each film styles itself under .film-<id>; dark rules under .dark .film-<id>. */
+.film-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; }
+.film-stage, .film-stage *, .film-stage *::before, .film-stage *::after { box-sizing: border-box; }
+.film-stage { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; user-select: none; text-align: left; }
+.film-stage svg { display: block; flex: none; }
+.film-pointer { position: absolute; z-index: 50; left: 0; top: 0; transform-origin: 2px 2px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); }

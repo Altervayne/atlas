@@ -1,0 +1,22 @@
+/* Example film: every rule under .film-example; dark rules under .dark .film-example. */
+.film-example { --ex-bg: #f6f5f2; --ex-card: #ffffff; --ex-line: #e2dfd8; --ex-ink: #23211d; --ex-muted: #7a756b; --ex-key: #2f6f5e;
+                background: var(--ex-bg); color: var(--ex-ink); font: 16px/1.35 var(--film-sans); }
+.dark .film-example { --ex-bg: #17191b; --ex-card: #212427; --ex-line: #33373b; --ex-ink: #eceae6; --ex-muted: #9b978f; --ex-key: #6cc3a8; }
+.film-example .ex-app { position: absolute; left: 90px; top: 40px; width: 620px; height: 420px; background: var(--ex-card);
+                        border: 1px solid var(--ex-line); border-radius: 14px; padding: 22px 26px; }
+.film-example .ex-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.film-example .ex-head b { font-size: 24px; }
+.film-example .ex-count { color: var(--ex-muted); font-size: 15px; transform-origin: 100% 50%; display: inline-block; }
+.film-example .ex-field { position: relative; height: 46px; border: 1px solid var(--ex-line); border-radius: 10px; padding: 12px 14px;
+                          box-shadow: 0 0 0 calc(var(--focus, 0) * 3px) color-mix(in srgb, var(--ex-key) 35%, transparent); }
+.film-example .ex-field em { position: absolute; left: 14px; top: 12px; color: var(--ex-muted); font-style: normal; }
+.film-example .ex-field i { display: inline-block; width: 2px; height: 19px; margin-left: 1px; vertical-align: -3px; background: var(--ex-key); }
+.film-example .ex-list { list-style: none; margin: 16px 0 0; padding: 0; position: relative; height: 260px; }
+.film-example .ex-row { position: absolute; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ex-line); }
+.film-example .ex-row:nth-child(1) { top: 0; } .film-example .ex-row:nth-child(2) { top: 0; }
+.film-example .ex-row:nth-child(3) { top: 52px; } .film-example .ex-row:nth-child(4) { top: 104px; }
+.film-example .ex-box { width: 20px; height: 20px; border: 2px solid var(--ex-muted); border-radius: 6px; position: relative; flex: none; }
+.film-example .ex-box::after { content: ''; position: absolute; inset: 2px; border-radius: 3px; background: var(--ex-key);
+                               transform: scale(var(--tick, 0)); opacity: var(--tick, 0); }
+.film-example .ex-new .is-done { color: var(--ex-muted); text-decoration: line-through; }
+.film-example .ex-done { margin-left: auto; color: var(--ex-key); font-size: 14px; }

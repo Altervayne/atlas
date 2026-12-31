@@ -1,0 +1,5 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: core
+description: The .atlas/ skeleton and core standards, the five agents, fold-in, new-domain, atlas-bootstrap, standard, and verify-atlas.sh. Always installed.
+needs: user

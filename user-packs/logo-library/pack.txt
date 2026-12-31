@@ -1,0 +1,4 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. A user pack's files mirror
+# ~/.claude/ and are copied there; files at the pack's root, like this one, are its metadata.
+name: logo-library
+description: A study library of 1,432 real-world SVG logos, each classified by mark type, technique, geometry, subject, industry, and mood, installed once in ~/.claude/logo-library/ and searched by the Brand pack's logo skill. Study only: every mark is a trademark of its owner. Needed by the Brand pack.

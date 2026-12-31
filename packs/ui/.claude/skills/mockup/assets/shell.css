@@ -1,0 +1,115 @@
+/* Mockup shell: the chrome around the app frame. Never part of the product: every rule here is
+   scoped to .mk-* or to the scene and state switching, so the app's own CSS stays the app's. */
+
+:root {
+  --mk-ground: #e7e8ec; --mk-panel: #ffffff; --mk-ink: #1f2228; --mk-muted: #626875; --mk-line: #d4d7de;
+  --mk-bar: #23262c; --mk-bar-ink: #f2f3f5; --mk-bar-line: #3b3f47; --mk-key: #4a7bd8;
+  --mk-new: #e0457b; --mk-note: #2f6fde; --mk-pin: #d97a00; --mk-rail: 340px;
+}
+
+body.mk { margin: 0; font: 13px/1.45 system-ui, sans-serif; background: var(--mk-ground); color: var(--mk-ink); }
+.mk button, .mk select, .mk input, .mk textarea { font: inherit; color: inherit; }
+
+/* -- Scenes and states: only the current ones show; their own display value is kept -- */
+[data-scene]:not(.on), [data-state]:not(.on) { display: none !important; }
+
+/* -- Top bar -- */
+.mk-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+          padding: 8px 14px; background: var(--mk-bar); color: var(--mk-bar-ink); }
+.mk-bar h1 { font-size: 14px; margin: 0 6px 0 0; font-weight: 600; }
+.mk-group { display: flex; align-items: center; gap: 4px; }
+.mk-group > .mk-label { color: #a7adb8; margin-right: 2px; }
+.mk-spacer { flex: 1; }
+.mk-seg { display: inline-flex; border: 1px solid var(--mk-bar-line); border-radius: 6px; overflow: hidden; }
+.mk-seg button { border: 0; border-right: 1px solid var(--mk-bar-line); background: transparent; color: var(--mk-bar-ink);
+                 padding: 3px 9px; cursor: pointer; }
+.mk-seg button:last-child { border-right: 0; }
+.mk-seg button:hover { background: #30343b; }
+.mk-seg button[aria-pressed="true"] { background: var(--mk-bar-ink); color: var(--mk-bar); }
+.mk-icon { border: 1px solid var(--mk-bar-line); background: transparent; color: var(--mk-bar-ink); border-radius: 6px;
+           padding: 3px 9px; cursor: pointer; }
+.mk-icon[aria-pressed="true"] { background: #3a3f48; }
+
+/* -- Layout: the stage with the frame, and the rail -- */
+.mk-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--mk-rail); gap: 14px; padding: 14px; align-items: start; }
+.mk-stage { min-width: 0; }
+.mk-scene-head { margin: 0 0 10px; }
+.mk-scene-head h2 { font-size: 15px; margin: 0; }
+.mk-scene-head p { margin: 2px 0 0; color: var(--mk-muted); }
+.mk-frame { position: relative; transform-origin: 0 0; }
+.mk-frame-box { position: relative; }
+.mk-frame .app { box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); }
+.mk-overlay { position: absolute; inset: 0; pointer-events: none; }
+.mk-badge { position: absolute; transform: translate(-50%, -50%); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
+            border-radius: 10px; background: var(--mk-note); color: #fff; font: 600 11px/20px system-ui, sans-serif; text-align: center;
+            box-shadow: 0 0 0 2px #fff; pointer-events: auto; cursor: pointer; }
+.mk-badge.pin { background: var(--mk-pin); }
+.mk-flash { outline: 3px solid var(--mk-note) !important; outline-offset: 3px; transition: outline-color .2s; }
+.is-new { outline: 2px dashed var(--mk-new); outline-offset: 2px; }
+body.mk-plain .is-new { outline: none; }
+body.mk-pinning .mk-frame { cursor: crosshair; }
+body.mk-pinning .mk-frame .app { pointer-events: none; }
+
+/* -- Rail: notes, controls, decisions, feedback -- */
+.mk-rail { position: sticky; top: 58px; background: var(--mk-panel); border-radius: 8px; border: 1px solid var(--mk-line);
+           max-height: calc(100vh - 72px); display: flex; flex-direction: column; overflow: hidden; }
+.mk-tabs { display: flex; border-bottom: 1px solid var(--mk-line); }
+.mk-tabs button { flex: 1 1 auto; white-space: nowrap; border: 0; background: transparent; padding: 8px 6px; cursor: pointer; color: var(--mk-muted);
+                  border-bottom: 2px solid transparent; }
+.mk-tabs button[aria-selected="true"] { color: var(--mk-ink); border-bottom-color: var(--mk-key); font-weight: 600; }
+.mk-tabs .mk-count { display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 4px; border-radius: 8px; background: #eceef2; font-size: 11px; }
+.mk-pane { padding: 12px 14px; overflow: auto; }
+.mk-pane[hidden] { display: none; }
+.mk-pane h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mk-muted); margin: 14px 0 6px; }
+.mk-pane h3:first-child { margin-top: 0; }
+.mk-notes { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.mk-notes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 8px; cursor: default; }
+.mk-notes li .mk-num { width: 20px; height: 20px; border-radius: 10px; background: var(--mk-note); color: #fff; font: 600 11px/20px system-ui, sans-serif; text-align: center; }
+.mk-notes li.loose .mk-num { background: #b8bdc7; }
+.mk-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--mk-muted); margin-top: 10px; }
+.mk-legend .new { outline: 2px dashed var(--mk-new); padding: 0 4px; }
+.simulated { font-style: italic; color: #8a5a00; }
+.mk-empty { color: var(--mk-muted); font-style: italic; }
+
+.mk-control { margin-bottom: 12px; }
+.mk-control label, .mk-control .mk-control-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.mk-control .mk-hint { color: var(--mk-muted); font-size: 12px; margin-top: 2px; }
+.mk-control input[type="range"] { width: 100%; }
+.mk-control input[type="text"], .mk-pane textarea, .mk-pane select { width: 100%; box-sizing: border-box; border: 1px solid var(--mk-line); border-radius: 6px; padding: 5px 7px; background: #fff; }
+.mk-control .mk-value { float: right; font-weight: 400; color: var(--mk-muted); }
+.mk-choice { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--mk-line); border-radius: 6px; overflow: hidden; }
+.mk-choice button { border: 0; border-right: 1px solid var(--mk-line); background: #fff; padding: 3px 9px; cursor: pointer; }
+.mk-choice button:last-child { border-right: 0; }
+.mk-choice button[aria-pressed="true"] { background: var(--mk-ink); color: #fff; }
+.mk-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mk-btn { border: 1px solid var(--mk-line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.mk-btn.primary { background: var(--mk-key); border-color: var(--mk-key); color: #fff; }
+.mk-btn[aria-pressed="true"] { background: #fff4e0; border-color: var(--mk-pin); }
+.mk-btn:disabled { opacity: .5; cursor: default; }
+
+.mk-decision { border: 1px solid var(--mk-line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.mk-decision.done { border-color: #9cc59a; background: #f5fbf4; }
+.mk-decision p { margin: 0 0 6px; font-weight: 600; }
+.mk-decision .mk-choice { margin-bottom: 6px; }
+
+.mk-items { list-style: none; padding: 0; margin: 10px 0 0; }
+.mk-item { border: 1px solid var(--mk-line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+.mk-item.here { border-color: var(--mk-pin); }
+.mk-item .mk-meta { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--mk-muted); margin-bottom: 4px; }
+.mk-kind { border-radius: 4px; padding: 0 5px; font-weight: 600; color: #fff; background: #737a87; }
+.mk-kind.change { background: #2f6fde; } .mk-kind.question { background: #7b52c7; } .mk-kind.bug { background: #c63c3c; } .mk-kind.like { background: #2e8a4d; }
+.mk-item .mk-text { white-space: pre-wrap; margin: 0; }
+.mk-item .mk-actions { margin-top: 6px; display: flex; gap: 10px; }
+.mk-link { border: 0; background: none; padding: 0; color: var(--mk-key); cursor: pointer; font-size: 12px; }
+.mk-status { color: var(--mk-muted); font-size: 12px; min-height: 1em; }
+
+/* -- Help and present mode -- */
+.mk-help { position: fixed; inset: 0; z-index: 40; background: rgba(20,22,26,.45); display: grid; place-items: center; }
+.mk-help[hidden] { display: none; }
+.mk-help > div { background: #fff; border-radius: 10px; padding: 18px 22px; width: 420px; }
+.mk-help h2 { margin: 0 0 10px; font-size: 15px; }
+.mk-help table { border-collapse: collapse; width: 100%; }
+.mk-help td { padding: 3px 0; }
+.mk-help kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid var(--mk-line); border-bottom-width: 2px; border-radius: 4px; text-align: center; font: 12px ui-monospace, monospace; }
+body.mk-present .mk-bar, body.mk-present .mk-rail, body.mk-present .mk-scene-head { display: none; }
+body.mk-present .mk-layout { grid-template-columns: 1fr; }

@@ -1,0 +1,8 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: brand
+description: A brand identity worked out with the owner, then the pack can go: the /brand skill (brief, directions as brand boards through antialgorithm, the voice, the exported assets) and the logo skill (research in the logo library, concepts on a canvas, three marks tested at every size and checked against the library for lookalikes, then the kit), writing the project's .atlas/standards/brand.md, which stays when the pack is removed.
+gives: A brand worked out with you in rounds - the idea, the colors, the type, the logo, and the voice the product speaks in - written down as the project's brand rules, with the logo designed against a library of 1,400 real marks and exported as a full kit.
+when: the product needs an identity people will recognize: a name on a store, a public site, an app icon. Usually taken for a few sessions and removed once the brand is locked.
+needs: core ui
+needs-user: antialgorithm logo-library

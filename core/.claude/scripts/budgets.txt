@@ -1,0 +1,18 @@
+# Character budgets for .atlas/ files: what a file may cost in context, whatever its line wrapping. Read by
+# verify-atlas.sh and by any tool that reports on .atlas/, so the numbers live in one place. One "path: chars" per line.
+# A path ending in / applies to every Markdown file below it that no other line names; a name with * is a pattern
+# on the file name inside that folder.
+.atlas/indexes/root-index.md: 4000
+.atlas/overview/root-overview.md: 4000
+.atlas/indexes/shared.md: 12000
+.atlas/overview/general.md: 12000
+.atlas/overview/tech-stack.md: 8000
+.atlas/roadmap/roadmap.md: 12000
+.atlas/docs/handoff.md: 7000
+.atlas/indexes/: 12000
+.atlas/roads/index.md: 4000
+.atlas/roads/: 2000
+.atlas/overview/: 12000
+.atlas/roadmap/history/fix-*: 2000
+.atlas/roadmap/history/: 4000
+.atlas/standards/: 12000

@@ -1,0 +1,10 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: panel
+description: Specialist panels that discuss a feature to locked decisions: breakroom-run and .atlas/breakroom/, plus the agents' breakroom personas.
+gives: Before a hard feature, the specialist agents debate it and hand you a short list of decisions to lock.
+when: the project will face choices with real trade-offs (architecture, security, game balance). Each debate costs a few extra agent runs.
+needs: core
+# The core agents end with a "## Breakroom" section. Without this pack, the install drops each agent file from
+# that heading to the end, so the persona costs nothing on every run.
+keeps: .claude/agents/*.md ## Breakroom

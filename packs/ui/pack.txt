@@ -1,0 +1,8 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: ui
+description: Mockups before UI builds: the mockup skill, its template and render script, the canvas skill (an exploration board before any round), the shared picture tools (.claude/scripts/picture.py: SVG audit, size ladder, round comparison, exact-size export, palette check), the design-standard skill, the mockups standard, .atlas/mockups/, the antialgorithm-ui skill, and a UI agent.
+gives: You see each screen as a mockup you can click through and approve before any code is written, and open questions start on a canvas of rough ideas you star and annotate; the accepted look becomes the project's design rules.
+when: the project has screens: an app, a website, a game's menus.
+needs: core
+needs-user: antialgorithm

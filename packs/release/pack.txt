@@ -1,0 +1,7 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: release
+description: Versioning and releases: the versioning standard (SemVer with stages read from the number, release candidates, one source of truth, v tags), the project's release facts in .atlas/overview/releases.md, the /release skill that prepares a release end to end, and the release-notes skill drafting from .atlas/roadmap/history/.
+gives: One clear rule for version numbers (alpha, beta, release candidates, what each change bumps), a release prepared step by step (the version picked, the gates run, the build, the notes) with the commit, tag, and publish commands handed over, and release notes drafted from what was delivered, ready for a changelog or a store page.
+when: the project ships numbered versions to users.
+needs: core

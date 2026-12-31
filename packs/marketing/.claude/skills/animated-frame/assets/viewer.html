@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animated frames</title>
+<!--
+  The viewer for the animated frames in this folder. Opens by double-click, no network request.
+    viewer.html?film=<id>                        play one film, with its scrubber and switches
+    &t=4.2  &width=358  &lang=fr  &theme=dark    open at a moment, a width, a language, a theme
+    &bare=1                                      only the frame, paused at t (for pictures)
+    &sheet=12                                    twelve moments of the loop side by side
+    &strip=4.0,5.0,8                             eight close moments between two times, to find jumps
+                                                 (sheets and strips show the whole picture; &close=1 uses the camera)
+    &check=1                                     the contract's checks, as JSON in #out (frames.py check)
+  site.css beside this file carries the project's fonts and variables; film.js and film.css the player.
+-->
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="film.css">
+<style>
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; background: #e7e8ec; color: #1f2228; }
+  body.page-dark { background: #16171a; color: #e8e9ec; }
+  .fv-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 14px; background: #23262c; color: #f2f3f5; position: sticky; top: 0; z-index: 5; }
+  .fv-bar select, .fv-bar button { font: inherit; background: #33373f; color: inherit; border: 1px solid #4a4f59; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  .fv-bar button[aria-pressed="true"] { background: #f2f3f5; color: #23262c; }
+  .fv-time { font: 12px ui-monospace, monospace; min-width: 108px; }
+  .fv-main { padding: 18px; display: grid; justify-items: center; gap: 14px; }
+  .fv-host { width: 1000px; max-width: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / .15); }
+  .fv-scrub { position: relative; width: 1000px; max-width: 100%; height: 34px; }
+  .fv-scrub input { width: 100%; margin: 0; }
+  .fv-beat { position: absolute; top: 20px; transform: translateX(-50%); font-size: 11px; color: #626875; white-space: nowrap; cursor: pointer; }
+  .fv-beat::before { content: ''; position: absolute; left: 50%; top: -9px; width: 2px; height: 7px; background: #4a7bd8; }
+  body.page-dark .fv-beat { color: #9aa0ab; }
+  .fv-list { display: flex; flex-wrap: wrap; gap: 16px; padding: 18px; }
+  .fv-list a { display: block; width: 320px; color: inherit; text-decoration: none; }
+  .fv-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+  .fv-grid figure { margin: 0; position: relative; }
+  .fv-grid figcaption { position: absolute; left: 6px; bottom: 4px; font: 12px ui-monospace, monospace; color: #fff; background: rgb(0 0 0 / .55); padding: 0 4px; border-radius: 3px; }
+  body.bare { background: transparent; }
+  body.bare .fv-host { border-radius: 0; box-shadow: none; max-width: none; }
+  #out { white-space: pre-wrap; font: 12px ui-monospace, monospace; padding: 12px; }
+  .fv-help { color: #9aa0ab; font-size: 12px; }
+</style>
+<script>
+  // Errors of the films, and of files that fail to load, are kept for the checks.
+  window.FRAME_ERRORS = [];
+  addEventListener('error', (e) => FRAME_ERRORS.push(e.message || 'could not load ' + ((e.target && (e.target.src || e.target.href)) || '?')), true);
+</script>
+<script src="film.js"></script>
+<script>
+  // The films of this folder: FRAMES in frames.js when there is one, else the one named in the URL.
+  const query = new URLSearchParams(location.search);
+  const filmId = query.get('film');
+  if (filmId) document.write(`<link rel="stylesheet" href="${filmId}.css"><script src="${filmId}.js"><\/script>`);
+  else document.write('<script src="frames.js"><\/script>');
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const num = (name, fallback) => (query.has(name) && !Number.isNaN(+query.get(name)) ? +query.get(name) : fallback);
+  const theme = query.get('theme') === 'dark' ? 'dark' : 'light';
+  const lang = query.get('lang') || undefined;
+  document.body.classList.toggle('page-dark', theme === 'dark');
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+
+  // -- No film named: the list of this folder's films --
+  if (!filmId) {
+    const ids = window.FRAMES || Object.keys(FILMS);
+    if (!ids.length) { app.innerHTML = '<p style="padding:18px">No film yet: open viewer.html?film=&lt;id&gt;, or list the ids in frames.js as window.FRAMES = [...].</p>'; return; }
+    app.className = 'fv-list';
+    ids.forEach((id) => {
+      const link = document.createElement('a');
+      link.href = `viewer.html?film=${id}`;
+      link.innerHTML = `<div class="fv-host" style="width:320px" data-id="${id}"></div><p>${id}</p>`;
+      app.append(link);
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `${id}.css`; document.head.append(css);
+      const js = document.createElement('script'); js.src = `${id}.js`;
+      js.onload = () => FILM.mount(id, link.firstChild, { lang, theme }).seek(FILMS[id].still || 0);
+      document.body.append(js);
+    });
+    return;
+  }
+
+  const film = FILMS[filmId];
+  if (!film) { app.innerHTML = `<p style="padding:18px">No film "${filmId}": ${filmId}.js did not register FILMS.${filmId}.</p>`; return; }
+  const width = num('width', 1000);
+
+  // -- Pictures: one bare moment, a sheet, a strip --
+  if (query.get('bare') === '1') {
+    document.body.classList.add('bare');
+    app.innerHTML = `<div class="fv-host" style="width:${width}px"></div>`;
+    // frames.py export drives the film through this player.
+    window.FRAME_PLAYER = FILM.mount(filmId, app.firstChild, { lang, theme });
+    window.FRAME_PLAYER.seek(num('t', film.still || 0));
+    document.body.dataset.ready = '1';
+    return;
+  }
+  if (query.has('sheet') || query.has('strip')) {
+    app.className = 'fv-grid';
+    let times;
+    if (query.has('sheet')) {
+      const n = Math.max(1, num('sheet', 12));
+      times = Array.from({ length: n }, (_, i) => (film.seconds * i) / n);
+    } else {
+      const [from, to, n] = query.get('strip').split(',').map(Number);
+      times = Array.from({ length: n }, (_, i) => from + ((to - from) * i) / Math.max(1, n - 1));
+    }
+    const each = num('width', 420);
+    times.forEach((t) => {
+      const figure = document.createElement('figure');
+      figure.innerHTML = `<div class="fv-host" style="width:${each}px"></div><figcaption>${t.toFixed(2)} s</figcaption>`;
+      app.append(figure);
+      FILM.mount(filmId, figure.firstChild, { lang, theme, close: query.get('close') === '1' }).seek(t);
+    });
+    document.body.dataset.ready = '1';
+    return;
+  }
+
+  // -- The checks of contract.md that need a browser --
+  if (query.get('check') === '1') {
+    const out = document.createElement('pre'); out.id = 'out'; app.append(out);
+    const report = { film: filmId, seconds: film.seconds, errors: [] };
+    const missing = ['width', 'height', 'seconds', 'still', 'html', 'play'].filter((key) => film[key] === undefined);
+    if (missing.length) report.errors.push('missing: ' + missing.join(', '));
+    // The picture as text, with style values sorted, hidden parts reduced to a word, and the ids
+    // and url(#...) references each mount makes anew (SVG gradients, clips) left out.
+    const norm = (host) => {
+      const copy = host.cloneNode(true);
+      copy.querySelectorAll('[style*="visibility: hidden"]').forEach((el) => el.replaceWith('hidden'));
+      return copy.innerHTML
+        .replace(/ id="[^"]*"|url\([^)]*\)|href="#[^"]*"/g, '')
+        .replace(/ class="([^"]*)"/g, (m, s) => (s.trim() ? ` class="${s.trim().split(/ +/).sort().join(' ')}"` : ''))
+        .replace(/style="([^"]*)"/g, (m, s) => `style="${s.split(';').map((x) => x.trim()).filter(Boolean).sort().join(';')}"`);
+    };
+    const host = (w) => { const h = document.createElement('div'); h.style.width = w + 'px'; document.body.append(h); return h; };
+    const N = 40;
+    for (const language of film.langs || ['en']) {
+      for (const w of [900, 358]) {
+        const a = host(w), b = host(w);
+        const pa = FILM.mount(filmId, a, { lang: language }), pb = FILM.mount(filmId, b, { lang: language });
+        const forward = [];
+        for (let i = 0; i < N; i += 1) { pa.seek((film.seconds * i) / N); forward.push(norm(a)); }
+        const differs = [];
+        // Backwards, then a jump from the far end: the same moments must give the same pictures.
+        for (let i = N - 1; i >= 0; i -= 1) { pb.seek((film.seconds * i) / N); if (norm(b) !== forward[i]) differs.push(+((film.seconds * i) / N).toFixed(2)); }
+        for (let i = 0; i < N; i += 7) { pb.seek(film.seconds * 0.97); pb.seek((film.seconds * i) / N); if (norm(b) !== forward[i] && !differs.includes(+((film.seconds * i) / N).toFixed(2))) differs.push(+((film.seconds * i) / N).toFixed(2)); }
+        const started = performance.now();
+        for (let i = 0; i < 120; i += 1) pa.seek((film.seconds * i) / 120);
+        report[`${language}-${w}`] = {
+          differs, drawMs: +((performance.now() - started) / 120).toFixed(2),
+          nodes: a.querySelectorAll('*').length, animations: a.getAnimations({ subtree: true }).length,
+        };
+        a.remove(); b.remove();
+      }
+    }
+    // Loop closing, motion in the first second, pointer speed, and the smallest text, at the drawn size.
+    const h = host(film.width);
+    const p = FILM.mount(filmId, h, { lang: (film.langs || ['en'])[0], close: false });
+    const refs = [...h.querySelectorAll('[data-ref]')];
+    // A part is seen when neither it nor a parent is hidden, folded away, or faded out.
+    const seen = (el) => { let o = el; let alpha = 1; while (o && o !== h) { const os = getComputedStyle(o); if (os.visibility === 'hidden' || os.display === 'none') return false; alpha *= +os.opacity; o = o.parentElement; } return alpha > 0.01; };
+    const state = () => refs.map((el) => { const s = getComputedStyle(el); return [el.dataset.ref, seen(el) ? 'seen' : 'hidden', +s.opacity, s.transform]; });
+    const nums = (transform) => (transform.match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number);
+    // A part hidden at both moments looks the same, whatever its other values.
+    const close = (x, y) => (x[1] === 'hidden' && y[1] === 'hidden') || (+x[2] < 0.01 && +y[2] < 0.01) || x[1] === y[1] && Math.abs(x[2] - y[2]) < 0.03 && nums(x[3]).every((v, i) => Math.abs(v - (nums(y[3])[i] || 0)) < 1.5);
+    p.seek(0); const first = state();
+    p.seek(film.seconds - 1e-3); const lastState = state();
+    report.loopOpen = first.filter((s, i) => !close(s, lastState[i])).map((s) => s[0]);
+    p.seek(1); const second = state();
+    report.movesInFirstSecond = first.some((s, i) => !close(s, second[i])) || norm(h) !== (p.seek(0), norm(h));
+    const pointer = h.querySelector('[data-ref="pointer"]');
+    if (pointer) {
+      // Only while it can be seen: a hidden pointer may be put anywhere.
+      let fastest = 0; let prev = null; const step = 1 / 120;
+      const seenAt = () => { let o = pointer; while (o && o !== h) { const os = getComputedStyle(o); if (os.visibility === 'hidden' || os.display === 'none' || +os.opacity < 0.05) return false; o = o.parentElement; } return true; };
+      for (let t = 0; t < film.seconds; t += step) {
+        p.seek(t);
+        if (!seenAt()) { prev = null; continue; }
+        const m = new DOMMatrix(getComputedStyle(pointer).transform);
+        if (prev) fastest = Math.max(fastest, Math.hypot(m.e - prev[0], m.f - prev[1]) / step);
+        prev = [m.e, m.f];
+      }
+      report.pointerFastest = Math.round(fastest);
+    }
+    let smallest = Infinity; let where = '';
+    for (let i = 0; i < 24; i += 1) {
+      p.seek((film.seconds * i) / 24);
+      const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode; const el = node.parentElement;
+        // data-small marks text nothing depends on reading (a legend, a watermark of the real UI).
+        if (!node.textContent.trim() || !el || el.closest('[data-small]')) continue;
+        const s = getComputedStyle(el);
+        if (s.visibility === 'hidden' || +s.opacity < 0.5 || !el.getClientRects().length) continue;
+        let o = el; let shown = true;
+        while (o && o !== h) { const os = getComputedStyle(o); if (os.display === 'none' || +os.opacity < 0.3) { shown = false; break; } o = o.parentElement; }
+        if (!shown) continue;
+        const size = parseFloat(s.fontSize);
+        if (size < smallest) { smallest = size; where = node.textContent.trim().slice(0, 30); }
+      }
+    }
+    report.smallestText = Number.isFinite(smallest) ? { px: smallest, text: where } : null;
+    report.errors.push(...FRAME_ERRORS);
+    out.textContent = JSON.stringify(report);
+    document.body.dataset.done = '1';
+    return;
+  }
+
+  // -- The player --
+  let playing = !query.has('t');
+  let speed = 1;
+  let current = num('t', 0);
+  let size = width;
+  app.innerHTML = `
+    <div class="fv-bar">
+      <strong>${filmId}</strong>
+      <button type="button" data-act="play"></button>
+      <span class="fv-time"></span>
+      <span>Speed <select data-act="speed"><option>0.25</option><option>0.5</option><option selected>1</option></select></span>
+      <span>Width <select data-act="width">${[[1000, 'Full'], [640, 'Card'], [358, 'Phone']].map(([w, n]) => `<option value="${w}"${w === width ? ' selected' : ''}>${n} ${w}</option>`).join('')}</select></span>
+      ${(film.langs || ['en']).length > 1 ? `<span>Language <select data-act="lang">${film.langs.map((l) => `<option${l === lang ? ' selected' : ''}>${l}</option>`).join('')}</select></span>` : ''}
+      <button type="button" data-act="theme">${theme === 'dark' ? 'Dark' : 'Light'}</button>
+      <span class="fv-help">Space play, arrows step a frame, Shift+arrows a second</span>
+    </div>
+    <div class="fv-main">
+      <div class="fv-host"></div>
+      <div class="fv-scrub"><input type="range" min="0" max="${film.seconds}" step="0.001" value="${current}">${(film.beats || []).map((b) => `<span class="fv-beat" data-at="${b.at}" style="left:${(b.at / film.seconds) * 100}%">${b.name}</span>`).join('')}</div>
+    </div>`;
+  const hostEl = app.querySelector('.fv-host');
+  const range = app.querySelector('input[type=range]');
+  const clock = app.querySelector('.fv-time');
+  const playButton = app.querySelector('[data-act=play]');
+  let player;
+  const remount = (language) => {
+    hostEl.style.width = size + 'px';
+    player = FILM.mount(filmId, hostEl, { lang: language || lang, theme });
+    player.seek(current);
+  };
+  const writeUrl = () => {
+    const next = new URLSearchParams({ film: filmId });
+    if (!playing) next.set('t', current.toFixed(2));
+    if (size !== 1000) next.set('width', size);
+    if (player.lang !== (film.langs || ['en'])[0]) next.set('lang', player.lang);
+    if (theme === 'dark') next.set('theme', 'dark');
+    try { history.replaceState(null, '', '?' + next); } catch (e) { /* file:// may refuse */ }
+  };
+  const draw = () => {
+    player.seek(current);
+    range.value = current;
+    clock.textContent = `${current.toFixed(2)} / ${film.seconds.toFixed(2)} s`;
+    playButton.textContent = playing ? 'Pause' : 'Play';
+  };
+  remount();
+  let last = performance.now();
+  const tick = (now) => {
+    if (playing) { current = (current + Math.min(0.1, (now - last) / 1000) * speed) % film.seconds; draw(); }
+    last = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  draw();
+  const pause = () => { playing = false; draw(); writeUrl(); };
+  playButton.onclick = () => { playing = !playing; draw(); writeUrl(); };
+  range.oninput = () => { playing = false; current = +range.value; draw(); writeUrl(); };
+  app.querySelectorAll('.fv-beat').forEach((b) => { b.onclick = () => { current = +b.dataset.at; pause(); }; });
+  app.querySelector('[data-act=speed]').onchange = (e) => { speed = +e.target.value; };
+  app.querySelector('[data-act=width]').onchange = (e) => { size = +e.target.value; remount(player.lang); draw(); writeUrl(); };
+  const langSelect = app.querySelector('[data-act=lang]');
+  if (langSelect) langSelect.onchange = (e) => { remount(e.target.value); draw(); writeUrl(); };
+  app.querySelector('[data-act=theme]').onclick = () => {
+    const next = new URLSearchParams(location.search); next.set('theme', theme === 'dark' ? 'light' : 'dark'); next.set('t', current.toFixed(2));
+    location.search = next.toString();
+  };
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('select, input')) return;
+    const frame = 1 / 60;
+    if (e.key === ' ') { e.preventDefault(); playing = !playing; draw(); writeUrl(); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const delta = (e.shiftKey ? 1 : frame) * (e.key === 'ArrowRight' ? 1 : -1);
+      current = ((current + delta) % film.seconds + film.seconds) % film.seconds;
+      pause();
+    }
+  });
+})();
+</script>
+</body>
+</html>

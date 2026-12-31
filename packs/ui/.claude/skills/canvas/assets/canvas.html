@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas</title>
+<!--
+  An exploration board: many cheap ideas side by side, before any round. Opens by double-click; no network.
+  The items come from board.js beside this file (written by canvas.py, never by hand-editing this page).
+    canvas.html                 the board: drag the background to pan, wheel to zoom, 0 to fit
+    ?fit=1&bare=1               the whole board fitted, without chrome (canvas.py render)
+    ?cluster=<name>&bare=1      one cluster, fitted
+  The owner's stars, notes, and moves stay in this browser (localStorage) and leave only through
+  "Copy as Markdown" or "Download .md".
+-->
+<style>
+  :root { --bg: #ecebe7; --ink: #1f2228; --card: #fff; --line: #d6d3cc; --key: #3b6fd8; --star: #d99a1e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.35 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .cv-bar { position: fixed; inset: 0 0 auto 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: #23262c; color: #f2f3f5; white-space: nowrap; }
+  .cv-bar strong { font-size: 14px; }
+  .cv-bar .q { opacity: .8; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  .cv-bar button { font: inherit; background: #33373f; color: inherit; border: 1px solid #4a4f59; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  .cv-stage { position: absolute; inset: 0; cursor: grab; background-image: radial-gradient(#cfccc4 1px, transparent 1px); background-size: 24px 24px; }
+  .cv-stage.panning { cursor: grabbing; }
+  .cv-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .cv-cluster { position: absolute; border: 1.5px dashed #b9b5ab; border-radius: 14px; background: rgb(255 255 255 / .35); }
+  .cv-cluster > h3 { position: absolute; left: 14px; top: -12px; margin: 0; padding: 1px 8px; font-size: 13px; background: var(--bg); border-radius: 6px; }
+  .cv-cluster > p { position: absolute; left: 16px; top: 12px; right: 16px; margin: 0; font-size: 12px; opacity: .7; }
+  .cv-item { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; box-shadow: 0 1px 3px rgb(0 0 0 / .08); cursor: move; user-select: none; }
+  .cv-item.selected { outline: 2.5px solid var(--key); outline-offset: 2px; }
+  .cv-item.starred { border-color: var(--star); box-shadow: 0 0 0 2px var(--star); }
+  .cv-item .body { width: 100%; height: calc(100% - 26px); display: grid; place-items: center; overflow: hidden; border-radius: 6px; }
+  .cv-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .cv-item iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .cv-item .label { height: 22px; margin-top: 4px; display: flex; gap: 6px; align-items: center; font-size: 12px; overflow: hidden; white-space: nowrap; }
+  .cv-item .label span { overflow: hidden; text-overflow: ellipsis; }
+  .cv-item .tag { flex: none; font-size: 10px; padding: 0 5px; border-radius: 4px; background: #e9e6df; text-transform: uppercase; letter-spacing: .04em; }
+  .cv-item .star { flex: none; color: var(--star); font-weight: 700; }
+  .cv-item .note { position: absolute; right: -6px; top: -10px; background: #fff4c2; border: 1px solid #e3cf74; border-radius: 6px; padding: 1px 6px; font-size: 11px; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cv-swatches { display: flex; width: 100%; height: 100%; }
+  .cv-swatches div { flex: 1; display: flex; align-items: flex-end; padding: 4px; font: 10px ui-monospace, monospace; }
+  .cv-text { padding: 6px 8px; width: 100%; height: 100%; overflow: hidden; }
+  .cv-note { background: #fff8d6; width: 100%; height: 100%; padding: 8px; white-space: pre-wrap; overflow: hidden; font-size: 13px; }
+  .cv-panel { position: fixed; right: 12px; top: 52px; z-index: 6; width: 300px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .12); display: none; }
+  .cv-panel.open { display: block; }
+  .cv-panel textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .cv-panel h4 { margin: 0 0 6px; font-size: 13px; }
+  .cv-help { position: fixed; left: 12px; bottom: 10px; z-index: 5; font-size: 12px; opacity: .65; }
+  .cv-status { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 7; background: #23262c; color: #fff; padding: 5px 12px; border-radius: 8px; display: none; }
+  body.bare .cv-bar, body.bare .cv-help, body.bare .cv-panel { display: none !important; }
+  body.bare .cv-stage { background-image: none; }
+</style>
+<script>
+  window.CANVAS = (board) => { window.BOARD = board; };
+  window.CANVAS_ERRORS = [];
+  addEventListener('error', (e) => CANVAS_ERRORS.push(e.message || 'could not load ' + ((e.target && (e.target.src || e.target.href)) || '?')), true);
+</script>
+<script src="board.js"></script>
+</head>
+<body>
+<div class="cv-stage"><div class="cv-world"></div></div>
+<div class="cv-bar">
+  <strong></strong><span class="q"></span>
+  <span class="count"></span>
+  <button type="button" data-act="fit">Fit (0)</button>
+  <button type="button" data-act="general">Board note</button>
+  <button type="button" data-act="copy">Copy as Markdown</button>
+  <button type="button" data-act="download">Download .md</button>
+</div>
+<div class="cv-panel"></div>
+<div class="cv-help">Drag the background to pan, wheel to zoom, 0 to fit. Click an item, then S to star it, N to write a note. Drag items to regroup them.</div>
+<div class="cv-status"></div>
+<script>
+(() => {
+  const board = window.BOARD || { title: 'No board.js', items: [], clusters: [] };
+  const query = new URLSearchParams(location.search);
+  const bare = query.get('bare') === '1';
+  document.body.classList.toggle('bare', bare);
+  const storeKey = 'canvas:' + location.pathname;
+  const load = () => { try { return Object.assign({ stars: {}, notes: {}, moved: {}, general: '' }, JSON.parse(localStorage.getItem(storeKey) || '{}')); } catch (e) { return { stars: {}, notes: {}, moved: {}, general: '' }; } };
+  const store = bare ? { stars: {}, notes: {}, moved: {}, general: '' } : load();
+  const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(store)); } catch (e) { flash('Could not save in this browser: copy the feedback out before closing.'); } };
+  const flash = (text) => { const s = document.querySelector('.cv-status'); s.textContent = text; s.style.display = 'block'; clearTimeout(flash.t); flash.t = setTimeout(() => { s.style.display = 'none'; }, 2200); };
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  document.title = (board.title || 'Canvas') + ' - canvas';
+  document.querySelector('.cv-bar strong').textContent = board.title || 'Canvas';
+  document.querySelector('.cv-bar .q').textContent = board.question || '';
+
+  // -- Layout: clusters in columns of a grid, items in a grid inside each cluster, unless placed --
+  const W = 220, H = 200, GAP = 18, PAD = 22, COLS = 3;
+  const clusterNames = [...new Set([...(board.clusters || []).map((c) => c.name), ...board.items.map((i) => i.cluster || 'Loose')])];
+  const clusters = clusterNames.map((name) => Object.assign({ name, note: '' }, (board.clusters || []).find((c) => c.name === name) || {}));
+  // Clusters run left to right, and wrap to a new row past ROW_WIDTH, so a big board stays readable.
+  const ROW_WIDTH = 2000;
+  let cx = 40, cy = 60, rowBottom = 60;
+  const boxes = {};
+  for (const c of clusters) {
+    const mine = board.items.filter((i) => (i.cluster || 'Loose') === c.name);
+    const cols = Math.min(COLS, Math.max(1, mine.length));
+    let row = 0, col = 0, rowH = 0, y0 = PAD + (c.note ? 26 : 8);
+    const widths = []; let y = y0;
+    mine.forEach((item) => {
+      const w = item.w || W, h = item.h || H;
+      if (col === cols) { col = 0; row += 1; y += rowH + GAP; rowH = 0; }
+      const x = PAD + (widths.slice(0, col).reduce((a, b) => a + b + GAP, 0));
+      widths[col] = Math.max(widths[col] || 0, w);
+      item._x = x; item._y = y; item._w = w; item._h = h;
+      rowH = Math.max(rowH, h); col += 1;
+    });
+    const inner = Math.max(W, widths.reduce((a, b) => a + b + GAP, -GAP));
+    const bw = inner + PAD * 2, bh = (mine.length ? y + rowH : y0 + 40) + PAD;
+    if (cx > 40 && cx + bw > ROW_WIDTH) { cx = 40; cy = rowBottom + 60; }
+    boxes[c.name] = { x: cx, y: cy, w: bw, h: bh };
+    mine.forEach((item) => { item._x += cx; item._y += cy; });
+    rowBottom = Math.max(rowBottom, cy + bh);
+    cx += bw + 50;
+  }
+
+  const world = document.querySelector('.cv-world');
+  const stage = document.querySelector('.cv-stage');
+  for (const c of clusters) {
+    const b = boxes[c.name];
+    const el = document.createElement('div');
+    el.className = 'cv-cluster'; el.dataset.cluster = c.name;
+    Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
+    el.innerHTML = `<h3>${esc(c.name)}</h3>${c.note ? `<p>${esc(c.note)}</p>` : ''}`;
+    world.append(el);
+  }
+  const bodyOf = (item) => {
+    switch (item.type) {
+      case 'svg': case 'image': return `<img src="${esc(item.src)}" alt="">`;
+      case 'html': return `<iframe src="${esc(item.src)}" loading="eager" tabindex="-1"></iframe>`;
+      case 'swatch': return `<div class="cv-swatches">${(item.colors || []).map((c) => `<div style="background:${esc(c)};color:${lum(c) > .55 ? '#222' : '#fff'}">${esc(c)}</div>`).join('')}</div>`;
+      case 'type': return `<div class="cv-text" style="font-family:${esc(item.font || 'inherit')};font-size:${+item.size || 28}px;font-weight:${esc(item.weight || 400)}">${esc(item.text || 'Aa Bb Cc 123')}</div>`;
+      default: return `<div class="cv-note">${esc(item.text || '')}</div>`;
+    }
+  };
+  function lum(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; }
+  const cards = {};
+  board.items.forEach((item) => {
+    const el = document.createElement('div');
+    el.className = 'cv-item'; el.dataset.id = item.id;
+    const pos = store.moved[item.id] || { x: item.x != null ? item.x : item._x, y: item.y != null ? item.y : item._y };
+    Object.assign(el.style, { left: pos.x + 'px', top: pos.y + 'px', width: item._w + 'px', height: item._h + 'px' });
+    cards[item.id] = el;
+    world.append(el);
+    draw(item);
+  });
+  function draw(item) {
+    const el = cards[item.id];
+    el.classList.toggle('starred', !!store.stars[item.id]);
+    const note = store.notes[item.id];
+    el.innerHTML = `<div class="body">${bodyOf(item)}</div><div class="label">${store.stars[item.id] ? '<b class="star">*</b>' : ''}${item.default ? '<b class="tag">default</b>' : ''}<span>${esc(item.id)} ${esc(item.label || '')}</span></div>${note ? `<div class="note">${esc(note)}</div>` : ''}`;
+  }
+  const count = () => { document.querySelector('.cv-bar .count').textContent = `${board.items.length} items, ${Object.keys(store.stars).length} starred`; };
+  count();
+
+  // -- View: pan and zoom --
+  let view = { x: 0, y: 0, k: 1 };
+  const apply = () => { world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`; };
+  const fitTo = (r) => {
+    const top = bare ? 10 : 56, vw = innerWidth - 20, vh = innerHeight - top - 10;
+    view.k = Math.min(2.5, vw / r.w, vh / r.h);
+    view.x = 10 + (vw - r.w * view.k) / 2 - r.x * view.k; view.y = top + (vh - r.h * view.k) / 2 - r.y * view.k; apply();
+  };
+  const bounds = (only) => {
+    const rects = only ? [boxes[only]] : Object.values(boxes);
+    board.items.forEach((i) => { if (!only || (i.cluster || 'Loose') === only) { const el = cards[i.id]; rects.push({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }); } });
+    const x0 = Math.min(...rects.map((r) => r.x)) - 20, y0 = Math.min(...rects.map((r) => r.y)) - 24;
+    const x1 = Math.max(...rects.map((r) => r.x + r.w)) + 20, y1 = Math.max(...rects.map((r) => r.y + r.h)) + 20;
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  };
+  const fit = () => fitTo(bounds(query.get('cluster') && boxes[query.get('cluster')] ? query.get('cluster') : null));
+  fit();
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const k = Math.min(4, Math.max(0.1, view.k * Math.exp(-e.deltaY * 0.0015)));
+    view.x = e.clientX - (e.clientX - view.x) * (k / view.k); view.y = e.clientY - (e.clientY - view.y) * (k / view.k); view.k = k; apply();
+  }, { passive: false });
+  let drag = null, selected = null;
+  stage.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.cv-item');
+    if (card) {
+      select(card.dataset.id);
+      drag = { id: card.dataset.id, sx: e.clientX, sy: e.clientY, ox: card.offsetLeft, oy: card.offsetTop, moved: false };
+    } else { select(null); drag = { pan: true, sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y }; stage.classList.add('panning'); }
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (drag.pan) { view.x = drag.ox + dx; view.y = drag.oy + dy; apply(); return; }
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    const el = cards[drag.id]; el.style.left = drag.ox + dx / view.k + 'px'; el.style.top = drag.oy + dy / view.k + 'px';
+  });
+  stage.addEventListener('pointerup', () => {
+    if (drag && drag.id && drag.moved) { const el = cards[drag.id]; store.moved[drag.id] = { x: el.offsetLeft, y: el.offsetTop, into: clusterAt(el) }; save(); }
+    drag = null; stage.classList.remove('panning');
+  });
+  function clusterAt(el) {
+    const cxm = el.offsetLeft + el.offsetWidth / 2, cym = el.offsetTop + el.offsetHeight / 2;
+    const hit = Object.entries(boxes).find(([, b]) => cxm >= b.x && cxm <= b.x + b.w && cym >= b.y && cym <= b.y + b.h);
+    return hit ? hit[0] : null;
+  }
+
+  // -- Stars and notes --
+  const panel = document.querySelector('.cv-panel');
+  function select(id) {
+    if (selected && cards[selected]) cards[selected].classList.remove('selected');
+    selected = id;
+    if (id) cards[id].classList.add('selected');
+  }
+  function openNote(id) {
+    const item = id && board.items.find((i) => i.id === id);
+    panel.classList.add('open');
+    panel.innerHTML = `<h4>${item ? esc(item.id + ' ' + (item.label || '')) : 'A note on the whole board'}</h4><textarea rows="4" placeholder="What works, what does not, what to try"></textarea><p><button type="button">Save</button> <button type="button">Close</button></p>`;
+    const box = panel.querySelector('textarea');
+    box.value = item ? store.notes[id] || '' : store.general || '';
+    box.focus();
+    const [ok, close] = panel.querySelectorAll('button');
+    ok.onclick = () => { const v = box.value.trim(); if (item) { if (v) store.notes[id] = v; else delete store.notes[id]; draw(item); } else store.general = v; save(); panel.classList.remove('open'); };
+    close.onclick = () => panel.classList.remove('open');
+  }
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('textarea')) return;
+    if (e.key === '0') fit();
+    if ((e.key === 's' || e.key === 'S') && selected) { if (store.stars[selected]) delete store.stars[selected]; else store.stars[selected] = true; save(); draw(board.items.find((i) => i.id === selected)); count(); }
+    if ((e.key === 'n' || e.key === 'N') && selected) { e.preventDefault(); openNote(selected); }
+    if (e.key === 'Escape') { panel.classList.remove('open'); select(null); }
+  });
+
+  // -- Feedback out --
+  function markdown() {
+    const lines = [`# Canvas feedback: ${board.title || ''}`, ''];
+    if (board.question) lines.push(`Question: ${board.question}`, '');
+    if (store.general) lines.push('## On the whole board', '', store.general, '');
+    const starred = board.items.filter((i) => store.stars[i.id]);
+    lines.push(`## Starred (${starred.length})`, '');
+    starred.forEach((i) => lines.push(`- ${i.id} ${i.label || ''} (${i.cluster || 'Loose'})${store.notes[i.id] ? ': ' + store.notes[i.id] : ''}`));
+    if (!starred.length) lines.push('- none');
+    const noted = board.items.filter((i) => store.notes[i.id] && !store.stars[i.id]);
+    if (noted.length) { lines.push('', '## Notes', ''); noted.forEach((i) => lines.push(`- ${i.id} ${i.label || ''}: ${store.notes[i.id]}`)); }
+    const regrouped = board.items.filter((i) => store.moved[i.id] && store.moved[i.id].into && store.moved[i.id].into !== (i.cluster || 'Loose'));
+    if (regrouped.length) { lines.push('', '## Moved to another cluster', ''); regrouped.forEach((i) => lines.push(`- ${i.id} ${i.label || ''}: from ${i.cluster || 'Loose'} to ${store.moved[i.id].into}`)); }
+    return lines.join('\n') + '\n';
+  }
+  document.querySelector('[data-act=fit]').onclick = fit;
+  document.querySelector('[data-act=general]').onclick = () => openNote(null);
+  document.querySelector('[data-act=copy]').onclick = () => { navigator.clipboard.writeText(markdown()).then(() => flash('Copied: paste it into the chat.'), () => flash('Could not copy: use Download .md.')); };
+  document.querySelector('[data-act=download]').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([markdown()], { type: 'text/markdown' }));
+    a.download = 'canvas-feedback.md'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  window.CANVAS_READY = true;
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

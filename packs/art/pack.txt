@@ -1,0 +1,8 @@
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. The files a pack adds
+# are the files in its folder, copied into the project at the same relative paths; they are not listed here.
+name: art
+description: The visual pieces a project ships, worked in rendered rounds: the /art skill (brief, references, a canvas of rough ideas, rounds, exports, the art register), recipes for icon sets, illustrations, backdrops and shader scenes, and game assets (sprites, tilesets, atlases, pixel art), the art standard, art.py (frame-time, sprite atlases, pixel art), and the artist agent. Uses the UI pack's render script, canvas, and picture tools.
+gives: The pictures the product ships - icon sets, illustrations, backdrops and shader scenes, game sprites and tiles - start as rough ideas you star on a canvas, then come in rounds you review as images, checked at every size, theme, and cost, and are kept in a register so a restyle finds them all.
+when: the product shows visuals it makes itself rather than photos or stock. Brings UI with it.
+needs: core ui
+needs-user: antialgorithm
