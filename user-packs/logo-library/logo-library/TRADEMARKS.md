@@ -1,17 +1,13 @@
 # Trademarks notice
 
-The folder `skills/logo-design/assets/library/svg/` contains 1,432 logos of companies, products and open-source
-projects. **Every logo is a trademark or registered trademark of its respective owner.**
+`marks.json` holds 1,432 logos of companies, products, and open-source projects. **Every logo in it is a trademark or registered trademark of its owner.**
 
-- They are included **solely as reference material** for studying logo construction, typology and category
-  conventions (nominative, educational use).
-- Their inclusion does **not** imply any affiliation with, or endorsement by, the trademark owners.
-- The MIT license of this repository does **not** apply to these files and grants no rights to them.
-- The skill instructs the model to study these marks, never to copy, trace or imitate them for new work.
-- Do not use these logos in your own products, marketing or designs except as permitted by their owners'
-  brand guidelines and applicable law.
+- They are kept **only as reference material** for studying how logos are built, how they are typed, and what a category looks like (nominative, educational use).
+- Their inclusion does **not** imply any affiliation with, or endorsement by, their owners.
+- **No license here applies to them:** not Atlas's MIT license, and not the MIT license in `LICENSE`, which covers only the classifications in `catalog.json`.
+- Atlas's `logo` skill studies these marks and compares new marks against them to keep new work away from them. It never copies, traces, or imitates one.
+- Do not use these logos in your own products, marketing, or designs, except as their owners' brand guidelines and the law allow.
 
-The brands in the README examples (`docs/images/`) are fictional briefs created to demonstrate the skill; any
-resemblance to real businesses with similar names is unintended.
+If you own one of these trademarks and want it removed, open an issue on Atlas's repository and it will be taken out.
 
-If you own one of these trademarks and would like it removed, please open an issue and it will be taken down promptly.
+The library was gathered by [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), whose own notice says the same.

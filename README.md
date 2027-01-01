@@ -1,6 +1,36 @@
-<p align="center"><img src="branding/atlas-lockup.svg" alt="Atlas" width="360"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/atlas-lockup-dark.svg">
+    <img src="branding/atlas-lockup.svg" alt="Atlas" width="360">
+  </picture>
+</p>
 
-# Atlas
+<p align="center"><b>A map, house rules, and a team for your coding agents.</b></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5a14?style=flat-square"></a>
+  <a href="VERSION"><img alt="Version 3.0.1" src="https://img.shields.io/badge/version-3.0.1-14161b?style=flat-square"></a>
+  <a href="https://claude.com/claude-code"><img alt="Works with Claude Code" src="https://img.shields.io/badge/works%20with-Claude%20Code-d97757?style=flat-square"></a>
+  <img alt="Codex, OpenCode, Antigravity: planned for 3.1" src="https://img.shields.io/badge/Codex%20%C2%B7%20OpenCode%20%C2%B7%20Antigravity-planned%20for%203.1-6e7681?style=flat-square">
+</p>
+<p align="center">
+  <img alt="bash 4+" src="https://img.shields.io/badge/bash-4%2B-4eaa25?style=flat-square&logo=gnubash&logoColor=white">
+  <img alt="Python 3" src="https://img.shields.io/badge/python-3-3776ab?style=flat-square&logo=python&logoColor=white">
+  <img alt="Playwright Chromium" src="https://img.shields.io/badge/browser%20checks-Playwright%20Chromium-2ead33?style=flat-square">
+  <img alt="Platforms: Windows, Linux" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-14161b?style=flat-square">
+  <img alt="No build step" src="https://img.shields.io/badge/build-none%20needed-14161b?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#what-you-need">Requirements</a> &middot;
+  <a href="#set-up-a-machine">Set up</a> &middot;
+  <a href="#put-a-project-on-atlas">Use it</a> &middot;
+  <a href="#how-it-works">How it works</a> &middot;
+  <a href="#packs">Packs</a> &middot;
+  <a href="#license">License</a>
+</p>
+
+---
 
 Atlas gives coding agents a map of the project they work in, the house rules, and a team to work with. It installs a knowledge base, `.atlas/`, split so each agent loads only what it needs: overviews of what each part is, indexes of where things live, and roads that trace an action through the code. A Manager hands each job to a small team of agents with pinned models: a scout, a planner, an implementer, QA, a doc-keeper, and the roles the packs add. Skills cover the recurring jobs: mockups, a brand and a logo, art, release notes, a marketing film, folding a finished feature back into the map.
 
@@ -41,6 +71,32 @@ In the project, on a branch of its own, start a session and run the command that
 
 From then on, start each session with `/manager`.
 
+## How it works
+
+Atlas lives in one folder. `atlas.sh` copies the user core into your agent folder once per machine, and the project core and your packs into each project. Every file is recorded with two checksums, so an update refreshes what nobody touched and never overwrites what you changed.
+
+```mermaid
+flowchart LR
+  A["Atlas folder<br/>atlas.sh, core, packs, user"] -->|"atlas.sh user"| U["~/.claude/<br/>/atlas, Manager, hooks"]
+  A -->|"/atlas install<br/>atlas.sh update"| P["Your project"]
+  P --- K[".atlas/<br/>the map: overviews, indexes, roads,<br/>standards, roadmap"]
+  P --- C[".claude/<br/>agents, skills, atlas.txt"]
+```
+
+In a session, you talk to the Manager. It reads only the part of the map a job needs, writes a packet for each agent with a pinned model, checks what comes back, and folds every accepted change into the map.
+
+```mermaid
+flowchart LR
+  O(["You"]) <--> M["Manager<br/>/manager"]
+  M -->|"where is it?"| S["scout"]
+  M -->|"how to build it?"| PL["planner"]
+  M -->|"build the phase"| I["implementer"]
+  M -->|"prove it"| Q["qa"]
+  M -->|"fold it in"| D["doc-keeper"]
+  S & PL & I & Q & D -.->|"read"| K[(".atlas/")]
+  D -->|"write"| K
+```
+
 ## Where things live
 
 | Home | Holds | Shared with |
@@ -61,6 +117,9 @@ The mode is not stored anywhere: git says which one a clone is in. In team mode,
 
 The project core goes into every project. You pick the rest per project, and `bash atlas.sh packs` lists them with what each needs.
 
+<details>
+<summary><b>Eight packs</b>: ui, art, brand, audience, panel, quality, marketing, release</summary>
+
 | Pack | Gives |
 | --- | --- |
 | `ui` | Mockups with a scene, state, and theme switcher; a canvas of rough ideas to star and regroup; the design standard; the `ui` reviewer; shared picture tools (SVG audit, size ladder, comparisons, exact exports, palette check) |
@@ -71,6 +130,8 @@ The project core goes into every project. You pick the rest per project, and `ba
 | `quality` | Housekeeping runs |
 | `marketing` | Store and site captures, shot lists, code-drawn animated frames, and Cinetic Studio for launch films |
 | `release` | `/release`, release notes, and the versioning standard |
+
+</details>
 
 User packs go into `~/.claude/` once per machine, and a project install adds the ones its packs need:
 - `antialgorithm` moves creative choices off the safe pick, for `ui` and `art`;
@@ -100,4 +161,4 @@ branding/      Atlas's marks, lockups, and icon kit
 
 ## License
 
-MIT, see `LICENSE`. Atlas includes MIT-licensed work by others: antialgorithm, Cinetic Studio, and logo-design-skill with its logo library. `NOTICE.md` credits each. The logos in the library are trademarks of their owners and are not covered by any license here: they are there for study only.
+MIT, see `LICENSE`. Atlas includes two MIT-licensed skills by others, antialgorithm and Cinetic Studio, and a library of real-world logos for the `logo` skill to study. The library's classifications are MIT-licensed by logo-design-skill, which gathered it. The logos themselves are trademarks of their owners, covered by no license here, and kept for study only. `NOTICE.md` has the details.
