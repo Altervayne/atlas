@@ -18,8 +18,8 @@
 #   bash atlas.sh update [--add "art"] [--remove "panel"] [--working private|shared] [--git ...] [--dry-run]
 #   bash atlas.sh resolve <path>...                record merged files as current
 #   bash atlas.sh mode solo|team                   switch the mode
-#   bash atlas.sh move                             move a 2.x project (.ai/, .claude/toolkit.txt) to .atlas/; update,
-#                                                  mode and resolve do it first on their own
+#   bash atlas.sh move [--dry-run]                 move a 2.x project (.ai/, .claude/toolkit.txt) to .atlas/; update
+#                                                  does it first on its own, mode and resolve refuse until it is done
 #   bash atlas.sh status [--tsv]                   version, mode, packs, and what an update would do
 #   user, install, update, resolve, mode and move take --tsv too: tab-separated records, for tools such as Agent Atlas.
 #   --working shared (team mode only): the working folders are committed too; only the private paths stay out.
@@ -47,7 +47,7 @@
 #   error      CODE  MESSAGE                   before exit 1 (also on stderr as text). Codes: bad-argument, bad-mode,
 #                                              unknown-pack, needed-by, core-required, manifest-exists, not-installed,
 #                                              old-layout, pre-split-layout, no-git, no-file, no-paths, not-toolkit-file,
-#                                              user-pack-missing, no-version, working-needs-team, bad-git
+#                                              user-pack-missing, no-version, working-needs-team, bad-git, needs-move
 # Paths are project-relative, or relative to ~/.claude at user level. Exit codes: 0 done, 1 error, 2 usage.
 
 set -u
@@ -695,14 +695,28 @@ migrate_user() { # <dry>
 # with the two renamed pieces of the core. The manifest keeps its checksums under the new paths, so the update
 # that follows refreshes untouched files as usual. The project's own files get the new paths in their text.
 migrate_project() { # <dry>
-  local f n=0
+  local f n=0 dry=$1 was=none gi=0
   local -a own=()
   [ -f .claude/toolkit.txt ] && [ ! -f "$manifest" ] || return 0
-  [ "$1" = 1 ] && return 0
-  [ -e .atlas ] && die bad-argument "both .ai/ and .atlas/ exist here: move or remove .atlas/ by hand, then update again"
-  # The mode as it is today, read before the move: solo when git ignores .ai/.
-  local was=none
+  [ -e .atlas ] && die bad-argument "both .ai/ and .atlas/ exist here: move or remove .atlas/ by hand, then try again"
+  # The mode as it is today, read before the move: solo when .ai/ is excluded.
   if in_git; then if git check-ignore -q .ai/overview/root-overview.md 2>/dev/null; then was=solo; else was=team; fi; fi
+  # The project's own files (never refreshed, so not in the manifest) that name the old paths, found before the move.
+  if [ -d .ai ]; then
+    awk '$1 == "file:" { print $4 }' .claude/toolkit.txt > "$tmp/managed"
+    find .ai -type f -name '*.md' > "$tmp/own"
+    while IFS= read -r f; do own+=("$f"); done < <(grep -vxF -f "$tmp/managed" "$tmp/own")
+  fi
+  for f in CLAUDE.md AGENTS.md GEMINI.md .claude/CLAUDE.md; do [ -f "$f" ] && own+=("$f"); done
+  : > "$tmp/hit"
+  [ ${#own[@]} -gt 0 ] && grep -lE '\.ai(\.local)?/|verify-ai|bootstrap-ai|/(install|update|migrate)-ai|toolkit\.(sh|txt)' "${own[@]}" > "$tmp/hit" 2>/dev/null
+  [ -f .gitignore ] && grep -qE '(^|/)\.ai(\.local)?(/|$)|of \.ai/' .gitignore && gi=1
+  if [ "$dry" = 1 ]; then
+    act moved .atlas/ " (would be: .ai/ renamed, .claude/toolkit.txt becoming $manifest, verify-ai.sh and bootstrap-ai renamed; nothing changed)"
+    while IFS= read -r f; do act renamed "${f/#.ai\//.atlas/}" ": its paths and commands would say .atlas/ and /atlas"; done < "$tmp/hit"
+    [ "$gi" = 1 ] && act gitignore .gitignore ": its .ai/ lines would name .atlas/" renamed-ai-lines
+    return 0
+  fi
   [ -d .ai ] && mv .ai .atlas
   [ -d .ai.local ] && [ ! -e .atlas.local ] && mv .ai.local .atlas.local
   [ -d .atlas/docs/toolkit-incoming ] && mv .atlas/docs/toolkit-incoming .atlas/docs/atlas-incoming
@@ -714,36 +728,30 @@ migrate_project() { # <dry>
     -e 's#^\# The agent toolkit#\# Atlas#' -e 's#toolkit\.sh#atlas.sh#g' .claude/toolkit.txt > "$manifest"
   rm -f .claude/toolkit.txt
   act moved .atlas/ " (was .ai/; .claude/toolkit.txt is now $manifest)"
-  # The exclude block names .atlas/ and the new manifest at once, so a solo project's folder never shows to git.
+  # The exclude block names .atlas/ and the new manifest at once, so a solo project's folder never shows.
   [ "$was" = none ] || write_exclude "$was"
-  # The project's own files, never refreshed: their links and commands take the new names.
-  if [ -d .atlas ]; then
-    awk '$1 == "file:" { print $4 }' "$manifest" > "$tmp/managed"
-    find .atlas -type f -name '*.md' > "$tmp/own"
-    while IFS= read -r f; do own+=("$f"); done < <(grep -vxF -f "$tmp/managed" "$tmp/own")
-  fi
-  for f in CLAUDE.md AGENTS.md GEMINI.md .claude/CLAUDE.md; do [ -f "$f" ] && own+=("$f"); done
-  if [ ${#own[@]} -gt 0 ]; then
-    grep -lE '\.ai(\.local)?/|verify-ai|bootstrap-ai|/(install|update|migrate)-ai|toolkit\.(sh|txt)' "${own[@]}" > "$tmp/hit" 2>/dev/null
-    while IFS= read -r f; do
-      sed -E -e 's#(^|[^A-Za-z0-9_.-])\.ai\.local/#\1.atlas.local/#g' -e 's#(^|[^A-Za-z0-9_.-])\.ai/#\1.atlas/#g' \
-        -e 's#verify-ai\.sh#verify-atlas.sh#g' -e 's#bootstrap-ai#atlas-bootstrap#g' \
-        -e 's#/install-ai\b#/atlas install#g' -e 's#/update-ai\b#/atlas update#g' -e 's#/migrate-ai\b#/atlas migrate#g' \
-        -e 's#toolkit\.sh#atlas.sh#g' -e 's#toolkit\.txt#atlas.txt#g' "$f" > "$tmp/rw" && cp "$tmp/rw" "$f"
-      act renamed "$f" ": its paths and commands now say .atlas/ and /atlas"; n=$((n + 1))
-    done < "$tmp/hit"
-  fi
-  # Team mode: the .gitignore lines that named .ai/.
-  if [ -f .gitignore ] && grep -qE '(^|/)\.ai(\.local)?(/|$)|of \.ai/' .gitignore; then
+  while IFS= read -r f; do
+    f=${f/#.ai\//.atlas/}
+    sed -E -e 's#(^|[^A-Za-z0-9_.-])\.ai\.local/#\1.atlas.local/#g' -e 's#(^|[^A-Za-z0-9_.-])\.ai/#\1.atlas/#g' \
+      -e 's#verify-ai\.sh#verify-atlas.sh#g' -e 's#bootstrap-ai#atlas-bootstrap#g' \
+      -e 's#/install-ai\b#/atlas install#g' -e 's#/update-ai\b#/atlas update#g' -e 's#/migrate-ai\b#/atlas migrate#g' \
+      -e 's#toolkit\.sh#atlas.sh#g' -e 's#toolkit\.txt#atlas.txt#g' "$f" > "$tmp/rw" && cp "$tmp/rw" "$f"
+    act renamed "$f" ": its paths and commands now say .atlas/ and /atlas"; n=$((n + 1))
+  done < "$tmp/hit"
+  if [ "$gi" = 1 ]; then
     sed -E -e 's#^(/?)\.ai\.local(/?)$#\1.atlas.local\2#' -e 's#^(/?)\.ai(/|$)#\1.atlas\2#' -e 's#of \.ai/#of .atlas/#' .gitignore > "$tmp/gi" && cp "$tmp/gi" .gitignore
     act gitignore .gitignore ": its .ai/ lines now name .atlas/ (unstaged, for the owner's commit)" renamed-ai-lines
   fi
-  in_git && [ -n "$(git ls-files -- .ai | head -n 1)" ] && warn moved-tracked ".ai/ was committed: git sees it as deleted and .atlas/ as new until the owner stages both (git add -A .ai .atlas), which records the move."
+  in_git && [ -n "$(git ls-files -- .ai | head -n 1)" ] && warn moved-tracked ".ai/ was committed: it shows as deleted and .atlas/ as new until the owner stages both (git add -A .ai .atlas), which records the move."
   return 0
 }
 
 cmd_move() {
-  if [ -f .claude/toolkit.txt ] && [ ! -f "$manifest" ]; then migrate_project 0
+  local dry=0
+  while [ $# -gt 0 ]; do
+    case "$1" in --dry-run) dry=1; shift ;; *) die bad-argument "move: unknown argument $1" ;; esac
+  done
+  if [ -f .claude/toolkit.txt ] && [ ! -f "$manifest" ]; then migrate_project "$dry"
   elif [ -f "$manifest" ]; then [ "$tsv" = 1 ] || echo "atlas: already on .atlas/; nothing to move"
   else die not-installed "no .claude/toolkit.txt here: nothing to move"; fi
 }
@@ -977,7 +985,7 @@ cmd_update() {
   done
   migrate_project "$dry"
   [ -f "$manifest" ] || [ "$dry" = 1 -a -f .claude/toolkit.txt ] || die not-installed "no $manifest here: install first (a project on the pre-split layout goes through /atlas update)"
-  [ "$dry" = 1 ] && [ ! -f "$manifest" ] && { warn needs-migration "this project is on the 2.x layout (.ai/, .claude/toolkit.txt): a real update moves it to .atlas/ first; the dry run stops here."; return 0; }
+  [ "$dry" = 1 ] && [ ! -f "$manifest" ] && { warn needs-migration "this project is on the 2.x names (.ai/, .claude/toolkit.txt): the lines above are the move a real update would make first, and nothing has changed. To see the refresh too, run 'atlas.sh move', then 'atlas.sh update --dry-run'."; return 0; }
   has "$remove" core && die core-required "the core cannot be removed"
   installed_packs
   resolve_packs "$REPLY $add"; packs=$RESOLVED
@@ -1014,7 +1022,7 @@ cmd_update() {
 }
 
 cmd_resolve() {
-  migrate_project 0
+  [ -f .claude/toolkit.txt ] && [ ! -f "$manifest" ] && die needs-move "this project is on the 2.x names (.ai/, .claude/toolkit.txt): run 'atlas.sh move --dry-run', then 'atlas.sh move', first"
   local rel src packs line p t PD
   [ -f "$manifest" ] || die not-installed "no $manifest here"
   installed_packs; packs=$REPLY
@@ -1044,9 +1052,10 @@ cmd_resolve() {
 }
 
 cmd_mode() {
-  migrate_project 0
+  [ -f .claude/toolkit.txt ] && [ ! -f "$manifest" ] && die needs-move "this project is on the 2.x names (.ai/, .claude/toolkit.txt): run 'atlas.sh move --dry-run', then 'atlas.sh move', first"
   local to=${1:-} from f
   case "$to" in solo|team) ;; *) die bad-mode "mode: solo or team" ;; esac
+  [ $# -le 1 ] || die bad-argument "mode takes one argument, solo or team (it has no --dry-run): ${*:2}"
   in_git || die no-git "not a git repository"
   [ -f "$manifest" ] || die not-installed "no $manifest here: install first"
   mode_now; from=$MODE

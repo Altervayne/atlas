@@ -59,13 +59,19 @@ bash "${CLAUDE_SKILL_DIR}/scripts/adopt.sh" "<tk>" <solo|team> "<packs>"
 
 ## Step 3 - Update (you, with the owner)
 
-**The move to the Atlas names** (a 2.x project, and every project that came through step 2). The folder `.ai/` becomes `.atlas/`, `.ai.local/` becomes `.atlas.local/`, and `.claude/toolkit.txt` becomes `.claude/atlas.txt`; `verify-ai.sh` and the `bootstrap-ai` skill take their new names, and the project's own files (its `.atlas/` content, `CLAUDE.md`, `AGENTS.md`) get the new paths in their text. Tell the owner, then on their yes:
+**The move to the Atlas names** (a 2.x project, and every project that came through step 2). The folder `.ai/` becomes `.atlas/`, `.ai.local/` becomes `.atlas.local/`, and `.claude/toolkit.txt` becomes `.claude/atlas.txt`; `verify-ai.sh` and the `bootstrap-ai` skill take their new names, and the project's own files (its `.atlas/` content, `CLAUDE.md`, `AGENTS.md`) get the new paths in their text. The move is its own step, before the update's dry run, because the refresh can only be compared once the files sit under their new names. First the dry run of the move; it changes nothing:
+
+```bash
+bash "<tk>/atlas.sh" move --dry-run
+```
+
+Show the owner what it lists (the folder, each own file whose text would change, the `.gitignore` lines), then on their yes:
 
 ```bash
 bash "<tk>/atlas.sh" move
 ```
 
-It lists each file it renamed. A team project whose `.ai/` was committed shows `.ai/` deleted and `.atlas/` new in `git status` until the owner stages both (`git add -A .ai .atlas`), which records the move: tell them so. Your memory directory may name `.ai/` paths too: update them there yourself.
+It lists each file it renamed. Then go on with the update's dry run below as usual: the project is now an atlas.sh project. (`update --dry-run` on a project not yet moved prints the same move list and stops, changing nothing; `mode` and `resolve` refuse until the move is done.) A team project whose `.ai/` was committed shows `.ai/` deleted and `.atlas/` new in `git status` until the owner stages both (`git add -A .ai .atlas`), which records the move: tell them so. Your memory directory may name `.ai/` paths too: update them there yourself.
 
 **Git on an atlas.sh project.** When `atlas.sh status` prints no `git` choice beside the mode (a project installed before 2.8.0, treated as read-only), ask once as `mode-and-packs.md` section 3 says, with read-only recommended, and pass the answer as `--git <choice>` to the update below. When the owner asks to change it, do the same.
 
