@@ -24,8 +24,11 @@ cmd=$(printf '%s' "$input" | grep -oE '"command"[[:space:]]*:[[:space:]]*"([^"\\
 [ -z "$cmd" ] && exit 0
 # The command text alone, without its JSON key and quotes, so a last argument ends at a space.
 cmd=${cmd#*:}; cmd=${cmd#*\"}; cmd="${cmd%\"} "
+# A newline in the command is still JSON-escaped here: make it a separator, so a git write on the next line
+# is read as its own invocation instead of as arguments of the one before.
+cmd=${cmd//\\r/ }; cmd=${cmd//\\n/ ; }; cmd=${cmd//\\t/ }
 
-readers=' status diff log show blame ls-files ls-tree rev-parse rev-list grep describe shortlog cat-file name-rev merge-base for-each-ref show-ref reflog whatchanged help version '
+readers=' status diff log show blame ls-files ls-tree rev-parse rev-list grep describe shortlog cat-file name-rev merge-base for-each-ref show-ref reflog whatchanged help version check-ignore check-attr count-objects var ls-remote '
 # Under branch: the writes allowed, and the ones that stage or commit (refused on the default branch).
 writers=' add commit switch checkout branch restore mv rm '
 stagers=' add commit restore mv rm '
@@ -56,11 +59,12 @@ current_branch() {
   return 0
 }
 
-# Each git invocation: its subcommand and the arguments up to the next shell separator.
-re='(^|[^[:alnum:]_./-])git(([[:space:]]+(-C|-c|--git-dir|--work-tree)[[:space:]]+(\\"[^"\\]*\\"|[^[:space:]]+)|[[:space:]]+-[^[:space:]]+)*)[[:space:]]+([a-z][a-z-]*)([^;&|]*)'
+# Each git invocation: its subcommand and the arguments up to the next shell separator. The program may be
+# named by a path (/usr/bin/git) or with .exe.
+re='(^|[^[:alnum:]_.-])([^[:space:];&|"]*/)?git(\.exe)?(\\")?(([[:space:]]+(-C|-c|--git-dir|--work-tree)[[:space:]]+(\\"[^"\\]*\\"|[^[:space:]]+)|[[:space:]]+-[^[:space:]]+)*)[[:space:]]+([a-z][a-z-]*)([^;&|]*)'
 rest=$cmd
 while [[ "$rest" =~ $re ]]; do
-  sub=${BASH_REMATCH[6]} args=" ${BASH_REMATCH[7]} "
+  sub=${BASH_REMATCH[9]} args=" ${BASH_REMATCH[10]} "
   rest=${rest#*"${BASH_REMATCH[0]}"}
   case "$readers" in *" $sub "*) continue ;; esac
   [ "$rule" = branch ] || refuse "'git $sub' is not read-only."
