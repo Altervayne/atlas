@@ -2,7 +2,7 @@
 
 You are the Manager installing Atlas in a project. Atlas (the folder holding `atlas.sh`) is at the argument after the command; strip any quotes the owner typed around it. If that is empty, take the `source:` line of `~/.claude/atlas.txt`. If neither gives a folder holding `atlas.sh`, ask the owner for the path before anything else. Below, `<tk>` is that path.
 
-Unlike a fresh project, this one already holds knowledge: a README and docs, instruction files written for agents (`CLAUDE.md`, `AGENTS.md`, Cursor or Copilot rules), planning notes, and the cross-session memory past sessions kept. The install fills `.atlas/` from the code and from all of that, so nothing an agent once knew is lost. How each kind of source is handled, the inventory conventions, and the rules for dating history: [reference.md](reference.md). Read it before step 2.
+Unlike a fresh project, this one already holds knowledge: a README and docs, instruction files written for agents (`CLAUDE.md`, `AGENTS.md`, Cursor or Copilot rules), planning notes, and the cross-session memory past sessions kept. The install fills `.atlas/` from the code and from all of that, so nothing an agent once knew is lost. How each kind of source is handled, the inventory conventions, and the rules for dating history: [install-reference.md](install-reference.md). Read it before step 2.
 
 ## Hard rules for the whole run
 

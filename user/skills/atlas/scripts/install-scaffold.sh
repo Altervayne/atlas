@@ -158,7 +158,7 @@ step_of() {
 {
   echo "# Install Inventory"
   echo
-  echo "Every source of project knowledge the install found. A step marks its rows as it goes; no row may stay \`pending\` before the cleanup. Steps: 2 rules, 4 overview and index, 5 roadmap and working docs, 6 Claude config. Status values and how each kind is handled: `/atlas install`'s reference.md, sections A, B, and D."
+  echo "Every source of project knowledge the install found. A step marks its rows as it goes; no row may stay \`pending\` before the cleanup. Steps: 2 rules, 4 overview and index, 5 roadmap and working docs, 6 Claude config. Status values and how each kind is handled: `/atlas install`'s install-reference.md, sections A, B, and D."
   echo
   if [ -n "$mem" ]; then echo "Memory directory: \`$mem\`"; else echo "Memory directory: none found."; fi
   echo

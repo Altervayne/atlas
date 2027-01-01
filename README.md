@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5a14?style=flat-square"></a>
-  <a href="VERSION"><img alt="Version 3.0.2" src="https://img.shields.io/badge/version-3.0.2-14161b?style=flat-square"></a>
+  <a href="VERSION"><img alt="Version 3.0.3" src="https://img.shields.io/badge/version-3.0.3-14161b?style=flat-square"></a>
   <a href="https://claude.com/claude-code"><img alt="Works with Claude Code" src="https://img.shields.io/badge/works%20with-Claude%20Code-d97757?style=flat-square"></a>
   <img alt="Codex, OpenCode, Antigravity: planned for 3.1" src="https://img.shields.io/badge/Codex%20%C2%B7%20OpenCode%20%C2%B7%20Antigravity-planned%20for%203.1-6e7681?style=flat-square">
 </p>

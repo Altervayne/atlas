@@ -14,7 +14,7 @@ You are the Manager updating Atlas in a project that already has `.atlas/`. Atla
 2. **Branch.** Run `git status` and `git rev-parse --abbrev-ref HEAD`. If the project is on its main branch with work to review, ask the owner to create a branch; do not create it yourself.
 3. **Where the project stands.** Run `bash "<tk>/atlas.sh" status` and pick the path:
    - `.claude/META-PROMPT.md` exists: the old toolkit. Stop and tell the owner to run `/atlas migrate`, which hands back here.
-   - No `.atlas/` at all: stop and tell the owner to run `/atlas install`.
+   - No `.atlas/` and no `.ai/` at all: stop and tell the owner to run `/atlas install`.
    - `.ai/master-prompt.md` exists: the pre-split layout. Steps 1 to 4.
    - `.ai/` (or `.atlas/`) without a manifest: set up by hand or half-installed. Steps 2 to 4.
    - `.claude/toolkit.txt` exists: a project on the 2.x toolkit, before the Atlas names. Steps 3 and 4: step 3 moves it first.
@@ -55,11 +55,11 @@ A tracked file among them shows as deleted in `git status`: that is the owner's 
 bash "${CLAUDE_SKILL_DIR}/scripts/adopt.sh" "<tk>" <solo|team> "<packs>"
 ```
 
-`<packs>` is the list without `core`. It writes `.claude/toolkit.txt` (the 2.x manifest, which step 3 moves), recording every file still identical to the pre-split stock version as untouched, so the update in step 3 refreshes those instead of asking for a merge. Then it sets the mode through `atlas.sh mode` (step 5 says what that prints in team mode). If it refuses, relay its message: a pre-split file left over goes back to step 1.
+`<packs>` is the list without `core`. It writes the manifest, recording every file still identical to the pre-split stock version as untouched, so the update in step 3 refreshes those instead of asking for a merge. A knowledge base in `.atlas/` gets `.claude/atlas.txt` at once. One in `.ai/` gets the 2.x manifest, and adopt then runs `atlas.sh move`, which renames the folder and the manifest and gives the project's own files the new paths (step 3 describes the move), so tell the owner before running it that `.ai/` becomes `.atlas/`. Last it sets the mode through `atlas.sh mode` (step 5 says what that prints in team mode). If it refuses, relay its message: a pre-split file left over goes back to step 1, and `.ai/` and `.atlas/` side by side are the owner's to settle by hand.
 
 ## Step 3 - Update (you, with the owner)
 
-**The move to the Atlas names** (a 2.x project, and every project that came through step 2). The folder `.ai/` becomes `.atlas/`, `.ai.local/` becomes `.atlas.local/`, and `.claude/toolkit.txt` becomes `.claude/atlas.txt`; `verify-ai.sh` and the `bootstrap-ai` skill take their new names, and the project's own files (its `.atlas/` content, `CLAUDE.md`, `AGENTS.md`) get the new paths in their text. The move is its own step, before the update's dry run, because the refresh can only be compared once the files sit under their new names. First the dry run of the move; it changes nothing:
+**The move to the Atlas names** (a project with `.claude/toolkit.txt`; one that came through step 2 is already moved, so skip to the git paragraph). The folder `.ai/` becomes `.atlas/`, `.ai.local/` becomes `.atlas.local/`, and `.claude/toolkit.txt` becomes `.claude/atlas.txt`; `verify-ai.sh` and the `bootstrap-ai` skill take their new names, and the project's own files (its `.atlas/` content, `CLAUDE.md`, `AGENTS.md`) get the new paths in their text. The move is its own step, before the update's dry run, because the refresh can only be compared once the files sit under their new names. First the dry run of the move; it changes nothing:
 
 ```bash
 bash "<tk>/atlas.sh" move --dry-run
