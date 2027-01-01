@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 478" width="880" height="478" role="img" aria-labelledby="t d">
+<title id="t">Atlas first install, replayed in a terminal</title>
+<desc id="d">A first install of Atlas in a terminal. bash atlas.sh user adds 63 files. Then cd my-app, and bash atlas.sh install --mode solo --packs "ui release" adds 47 files: mode solo, git read-only, packs core, release, ui. bash atlas.sh status reports atlas 3.0.1. ls .atlas lists README.md, docs, indexes, mockups, overview, roadmap, roads and standards. bash .claude/scripts/verify-atlas.sh reports 0 failures and 6 warnings.</desc>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px;fill:#e6e6e6;white-space:pre}
+text.o,tspan.o{fill:#ff5a14}
+.cover{fill:#14161b;opacity:0}
+.cur{opacity:0}
+@keyframes m0{0%,3.032%{transform:translateX(0);animation-timing-function:steps(18,end)}6.306%,100%{transform:translateX(145.8px)}}
+.m0{animation:m0 19.79s linear infinite}
+@keyframes k0{0%{opacity:1}6.306%{opacity:0}100%{opacity:0}}
+.k0{animation:k0 19.79s step-end infinite}
+@keyframes c0{0%{opacity:1}10.349%{opacity:0}100%{opacity:0}}
+.c0{animation:c0 19.79s step-end infinite}
+@keyframes m1{0%,14.896%{transform:translateX(0);animation-timing-function:steps(9,end)}16.534%,100%{transform:translateX(72.9px)}}
+.m1{animation:m1 19.79s linear infinite}
+@keyframes k1{0%{opacity:1}16.534%{opacity:0}100%{opacity:0}}
+.k1{animation:k1 19.79s step-end infinite}
+@keyframes c1{0%{opacity:0}10.349%{opacity:1}17.292%{opacity:0}100%{opacity:0}}
+.c1{animation:c1 19.79s step-end infinite}
+@keyframes l1{0%{opacity:0}10.349%{opacity:1}100%{opacity:1}}
+.l1{animation:l1 19.79s step-end infinite}
+@keyframes m2{0%,19.06%{transform:translateX(0);animation-timing-function:steps(54,end)}28.883%,100%{transform:translateX(437.4px)}}
+.m2{animation:m2 19.79s linear infinite}
+@keyframes k2{0%{opacity:1}28.883%{opacity:0}100%{opacity:0}}
+.k2{animation:k2 19.79s step-end infinite}
+@keyframes c2{0%{opacity:0}17.292%{opacity:1}36.614%{opacity:0}100%{opacity:0}}
+.c2{animation:c2 19.79s step-end infinite}
+@keyframes l2{0%{opacity:0}17.292%{opacity:1}100%{opacity:1}}
+.l2{animation:l2 19.79s step-end infinite}
+@keyframes m3{0%,41.162%{transform:translateX(0);animation-timing-function:steps(20,end)}44.8%,100%{transform:translateX(162.0px)}}
+.m3{animation:m3 19.79s linear infinite}
+@keyframes k3{0%{opacity:1}44.8%{opacity:0}100%{opacity:0}}
+.k3{animation:k3 19.79s step-end infinite}
+@keyframes c3{0%{opacity:0}36.614%{opacity:1}50.106%{opacity:0}100%{opacity:0}}
+.c3{animation:c3 19.79s step-end infinite}
+@keyframes l3{0%{opacity:0}36.614%{opacity:1}100%{opacity:1}}
+.l3{animation:l3 19.79s step-end infinite}
+@keyframes m4{0%,54.654%{transform:translateX(0);animation-timing-function:steps(9,end)}56.291%,100%{transform:translateX(72.9px)}}
+.m4{animation:m4 19.79s linear infinite}
+@keyframes k4{0%{opacity:1}56.291%{opacity:0}100%{opacity:0}}
+.k4{animation:k4 19.79s step-end infinite}
+@keyframes c4{0%{opacity:0}50.106%{opacity:1}60.334%{opacity:0}100%{opacity:0}}
+.c4{animation:c4 19.79s step-end infinite}
+@keyframes l4{0%{opacity:0}50.106%{opacity:1}100%{opacity:1}}
+.l4{animation:l4 19.79s step-end infinite}
+@keyframes m5{0%,64.881%{transform:translateX(0);animation-timing-function:steps(36,end)}71.43%,100%{transform:translateX(291.6px)}}
+.m5{animation:m5 19.79s linear infinite}
+@keyframes k5{0%{opacity:1}71.43%{opacity:0}100%{opacity:0}}
+.k5{animation:k5 19.79s step-end infinite}
+@keyframes c5{0%{opacity:0}60.334%{opacity:1}75.472%{opacity:0}100%{opacity:0}}
+.c5{animation:c5 19.79s step-end infinite}
+@keyframes l5{0%{opacity:0}60.334%{opacity:1}100%{opacity:1}}
+.l5{animation:l5 19.79s step-end infinite}
+@keyframes cf{0%{opacity:0}75.472%{opacity:1}78.151%{opacity:0}80.829%{opacity:1}83.507%{opacity:0}86.185%{opacity:1}88.863%{opacity:0}91.541%{opacity:1}94.219%{opacity:0}96.897%{opacity:1}99.576%{opacity:0}100%{opacity:1}}
+.cf{animation:cf 19.79s step-end infinite}
+@keyframes l6{0%{opacity:0}75.472%{opacity:1}100%{opacity:1}}
+.l6{animation:l6 19.79s step-end infinite}
+@keyframes o0{0%{opacity:0}7.822%{opacity:1}100%{opacity:1}}
+.o0{animation:o0 19.79s step-end infinite}
+@keyframes o1{0%{opacity:0}30.399%{opacity:1}100%{opacity:1}}
+.o1{animation:o1 19.79s step-end infinite}
+@keyframes o2{0%{opacity:0}31.006%{opacity:1}100%{opacity:1}}
+.o2{animation:o2 19.79s step-end infinite}
+@keyframes o3{0%{opacity:0}31.612%{opacity:1}100%{opacity:1}}
+.o3{animation:o3 19.79s step-end infinite}
+@keyframes o4{0%{opacity:0}32.218%{opacity:1}100%{opacity:1}}
+.o4{animation:o4 19.79s step-end infinite}
+@keyframes o5{0%{opacity:0}32.825%{opacity:1}100%{opacity:1}}
+.o5{animation:o5 19.79s step-end infinite}
+@keyframes o6{0%{opacity:0}34.088%{opacity:1}100%{opacity:1}}
+.o6{animation:o6 19.79s step-end infinite}
+@keyframes o7{0%{opacity:0}46.316%{opacity:1}100%{opacity:1}}
+.o7{animation:o7 19.79s step-end infinite}
+@keyframes o8{0%{opacity:0}47.58%{opacity:1}100%{opacity:1}}
+.o8{animation:o8 19.79s step-end infinite}
+@keyframes o9{0%{opacity:0}57.807%{opacity:1}100%{opacity:1}}
+.o9{animation:o9 19.79s step-end infinite}
+@keyframes o10{0%{opacity:0}72.946%{opacity:1}100%{opacity:1}}
+.o10{animation:o10 19.79s step-end infinite}
+@keyframes all{0%,98.231%{opacity:1}100%{opacity:0}}
+.all{animation:all 19.79s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><filter id="s" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter></defs>
+<rect x="12" y="8" width="856" height="452" rx="10" fill="#14161b" filter="url(#s)"/>
+<rect x="12" y="8" width="856" height="452" rx="10" fill="#14161b"/>
+<path d="M12 42V18a10 10 0 0 1 10-10H858a10 10 0 0 1 10 10v24z" fill="#1d2027"/>
+<circle cx="32" cy="25" r="5.5" fill="#5b5f68"/><circle cx="50" cy="25" r="5.5" fill="#5b5f68"/><circle cx="68" cy="25" r="5.5" fill="#5b5f68"/>
+<text x="440" y="30" text-anchor="middle" style="fill:#a4a8b1;font-size:13px">my-app - bash</text>
+<g class="all">
+<text x="32" y="70" class="o">$</text><text x="48.2" y="70" textLength="145.8">bash atlas.sh user</text><g class="cover k0"><rect class="m0" x="48.2" y="55" width="146.8" height="20"/></g><g class="cur c0"><rect class="m0" x="48.2" y="57" width="8" height="17" fill="#e6e6e6"/></g>
+<g class="l1"><text x="32" y="114" class="o">$</text><text x="48.2" y="114" textLength="72.9">cd my-app</text><g class="cover k1"><rect class="m1" x="48.2" y="99" width="73.9" height="20"/></g><g class="cur c1"><rect class="m1" x="48.2" y="101" width="8" height="17" fill="#e6e6e6"/></g></g>
+<g class="l2"><text x="32" y="136" class="o">$</text><text x="48.2" y="136" textLength="437.4">bash atlas.sh install --mode solo --packs "ui release"</text><g class="cover k2"><rect class="m2" x="48.2" y="121" width="438.4" height="20"/></g><g class="cur c2"><rect class="m2" x="48.2" y="123" width="8" height="17" fill="#e6e6e6"/></g></g>
+<g class="l3"><text x="32" y="290" class="o">$</text><text x="48.2" y="290" textLength="162.0">bash atlas.sh status</text><g class="cover k3"><rect class="m3" x="48.2" y="275" width="163.0" height="20"/></g><g class="cur c3"><rect class="m3" x="48.2" y="277" width="8" height="17" fill="#e6e6e6"/></g></g>
+<g class="l4"><text x="32" y="356" class="o">$</text><text x="48.2" y="356" textLength="72.9">ls .atlas</text><g class="cover k4"><rect class="m4" x="48.2" y="341" width="73.9" height="20"/></g><g class="cur c4"><rect class="m4" x="48.2" y="343" width="8" height="17" fill="#e6e6e6"/></g></g>
+<g class="l5"><text x="32" y="400" class="o">$</text><text x="48.2" y="400" textLength="291.6">bash .claude/scripts/verify-atlas.sh</text><g class="cover k5"><rect class="m5" x="48.2" y="385" width="292.6" height="20"/></g><g class="cur c5"><rect class="m5" x="48.2" y="387" width="8" height="17" fill="#e6e6e6"/></g></g>
+<g class="l6"><text x="32" y="444" class="o">$</text><rect class="cf" x="48.2" y="431" width="8" height="17" fill="#e6e6e6"/></g>
+<g class="o0"><text x="32" y="92" textLength="688.5"><tspan class="o">atlas:</tspan> 63 added, 0 updated, 0 kept with local changes, 0 to merge, 0 removed, 0 left.</text></g>
+<g class="o1"><text x="32" y="158" textLength="324.0">add       .atlas/standards/essentials.md</text></g>
+<g class="o2"><text x="32" y="180" textLength="267.3">add       .claude/agents/scout.md</text></g>
+<g class="o3"><text x="32" y="202" textLength="332.1">add       .claude/scripts/verify-atlas.sh</text></g>
+<g class="o4"><text x="32" y="224" textLength="324.0">add       .claude/skills/mockup/SKILL.md</text></g>
+<g class="o5"><text x="32" y="246" textLength="688.5"><tspan class="o">atlas:</tspan> 47 added, 0 updated, 0 kept with local changes, 0 to merge, 0 removed, 0 left.</text></g>
+<g class="o6"><text x="32" y="268" textLength="445.5"><tspan class="o">atlas:</tspan> mode solo, git read-only, packs: core release ui</text></g>
+<g class="o7"><text x="32" y="312" textLength="178.2">atlas 3.0.1 at ~/atlas</text></g>
+<g class="o8"><text x="32" y="334" textLength="518.4">project: 3.0.1, mode solo, git read-only, packs: core release ui</text></g>
+<g class="o9"><text x="32" y="378" textLength="567.0">README.md  docs  indexes  mockups  overview  roadmap  roads  standards</text></g>
+<g class="o10"><text x="32" y="422" textLength="283.5">verify: 0 failure(s), 6 warning(s).</text></g>
+</g>
+</svg>
