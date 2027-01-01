@@ -8,7 +8,7 @@ Atlas runs on [Claude Code](https://claude.com/claude-code) today. Codex, OpenCo
 
 ## What you need
 
-- **bash** on the PATH: Git Bash on Windows, the system shell elsewhere.
+- **bash 4 or later and GNU coreutils** on the PATH: Git Bash on Windows, the system shell on Linux. macOS ships bash 3.2 and BSD tools: install bash and coreutils with Homebrew first (macOS is untested).
 - **Python 3**, for the picture, logo, and art tools.
 - **Playwright with its own Chromium**, for every render and browser check: `python -m pip install playwright`, then `python -m playwright install chromium`. Atlas never starts the installed Edge or Chrome: Playwright's browser has no account, so no sign-in prompt can reach yours.
 - **git**, for team mode and the git rule.

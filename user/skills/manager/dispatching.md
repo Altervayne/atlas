@@ -263,7 +263,7 @@ Personality lives ONLY in the breakroom. Code, comments, localization, commit me
 - **Pause at milestones for the owner's commit and review.** Do not run three phases deep before stopping. Land a phase, show the owner, wait.
 - **Present the diff and the proof, not a wall of text.** What changed, the gate numbers, the evidence, and what still needs the owner's cursor.
 - **Decisions that are genuinely the owner's come to the owner** with a recommendation. Choices you can settle from the code or a sensible default, you settle - and say what you picked.
-- **Git is the owner's alone.** No agent, the Manager included, stages, commits, merges, pushes, or creates a branch. Every change stays unstaged for the owner to review; if work needs a branch, ask the owner for one. The rule and the allowed read-only commands: `.atlas/standards/essentials.md` section 4. In a team project, the shared part of `.atlas/` is committed with the work: name its changed files in the report.
+- **Git follows the project's choice** (`.atlas/standards/essentials.md` section 4, enforced by the `git-policy` hook): read-only (the default) leaves every write to the owner, branch lets agents stage and commit on a working branch only, free sets no rule. Under read-only, every change stays unstaged for the owner to review, and work that needs a branch asks the owner for one. In a team project, the shared part of `.atlas/` is committed with the work: name its changed files in the report.
 - **Keep `.atlas/` current in the same pass** as the work - see `.atlas/standards/documenting.md` section 6. A finished feature with a stale roadmap is not finished.
 
 ---

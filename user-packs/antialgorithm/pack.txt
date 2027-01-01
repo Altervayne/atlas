@@ -1,4 +1,4 @@
-# Read by toolkit.sh with grep and cut: one "key: value" per line, no quoting. A user pack's files mirror
+# Read by atlas.sh with grep and cut: one "key: value" per line, no quoting. A user pack's files mirror
 # ~/.claude/ and are copied there; files at the pack's root, like this one, are its metadata.
 name: antialgorithm
 description: Moves creative choices off the safe, average pick: seeds, the visual rules, and a history of past moves shared by every project. Needed by the UI and Art packs.

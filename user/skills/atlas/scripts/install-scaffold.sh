@@ -6,7 +6,7 @@
 # Git is only read, apart from the .git/info/exclude block and, in team mode, the .gitignore lines that
 # atlas.sh writes.
 #
-# Usage, from the project root: bash scaffold.sh [--git read-only|branch|free] <atlas-dir> <solo|team> "<packs>" [memory-dir]
+# Usage, from the project root: bash install-scaffold.sh [--git read-only|branch|free] <atlas-dir> <solo|team> "<packs>" [memory-dir]
 
 set -u
 
@@ -22,7 +22,7 @@ fail() { echo "scaffold: $*" >&2; exit 1; }
 
 # -- Preflight --
 
-[ -n "$atlas" ] && [ -n "$mode" ] || fail "usage: scaffold.sh <atlas-dir> <solo|team|team-shared> \"<packs>\" [memory-dir]"
+[ -n "$atlas" ] && [ -n "$mode" ] || fail "usage: install-scaffold.sh <atlas-dir> <solo|team|team-shared> \"<packs>\" [memory-dir]"
 [ -f "$atlas/atlas.sh" ] && [ -f "$atlas/VERSION" ] || fail "'$atlas' is not Atlas (no atlas.sh or VERSION)"
 # team-shared: team mode with the working folders committed too (atlas.sh --working shared).
 working=private

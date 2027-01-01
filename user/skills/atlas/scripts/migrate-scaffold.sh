@@ -5,7 +5,7 @@
 # already taken (an old agent with the same name) lands in .atlas/docs/atlas-incoming/ for a merge. Git is
 # only read, apart from the .git/info/exclude block and, in team mode, the .gitignore lines atlas.sh writes.
 #
-# Usage, from the project root: bash scaffold.sh <atlas-dir> <solo|team> "<packs>"
+# Usage, from the project root: bash migrate-scaffold.sh <atlas-dir> <solo|team> "<packs>"
 
 set -u
 
@@ -20,7 +20,7 @@ fail() { echo "scaffold: $*" >&2; exit 1; }
 
 # -- Preflight --
 
-[ -n "$atlas" ] && [ -n "$mode" ] || fail "usage: scaffold.sh <atlas-dir> <solo|team> \"<packs>\""
+[ -n "$atlas" ] && [ -n "$mode" ] || fail "usage: migrate-scaffold.sh <atlas-dir> <solo|team> \"<packs>\""
 [ -f "$atlas/atlas.sh" ] && [ -f "$atlas/VERSION" ] || fail "'$atlas' is not Atlas (no atlas.sh or VERSION)"
 case "$mode" in solo|team) ;; *) fail "the mode is solo or team, not '$mode'" ;; esac
 if [ ! -f .claude/META-PROMPT.md ] && [ ! -d .claude/standards ] && ! ls docs/app-*.md >/dev/null 2>&1; then
