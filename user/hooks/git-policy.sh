@@ -42,6 +42,29 @@ refuse() {
   exit 2
 }
 
+# Subcommands that write in general but only read in these forms: branch with listing flags only (a bare name
+# would create one), remote listing or reading one remote, config reading a value. Anything else is not read-only.
+ro_form() { # <sub> <args>: 0 when this invocation only reads
+  local a
+  local -a w
+  read -r -a w <<< "$2"
+  case "$1" in
+    branch)
+      for a in ${w[@]+"${w[@]}"}; do
+        case "$a" in --show-current|--list|-l|-a|--all|-r|--remotes|-v|-vv|--verbose|--no-color) ;; *) return 1 ;; esac
+      done
+      return 0 ;;
+    remote)
+      case "${w[0]:-}" in
+        ""|-v|--verbose) [ ${#w[@]} -le 1 ] ;;
+        get-url|show) [ ${#w[@]} -le 3 ] ;;
+        *) return 1 ;;
+      esac ;;
+    config) case "${w[0]:-}" in --get|--get-all|--get-regexp|--list|-l) return 0 ;; *) return 1 ;; esac ;;
+    *) return 1 ;;
+  esac
+}
+
 # The branch HEAD points to, and the project's default branch, read from .git without starting git.
 current_branch() {
   local gitdir="$proj/.git" head=""
@@ -67,6 +90,7 @@ while [[ "$rest" =~ $re ]]; do
   sub=${BASH_REMATCH[9]} args=" ${BASH_REMATCH[10]} "
   rest=${rest#*"${BASH_REMATCH[0]}"}
   case "$readers" in *" $sub "*) continue ;; esac
+  ro_form "$sub" "$args" && continue
   [ "$rule" = branch ] || refuse "'git $sub' is not read-only."
   case "$writers" in *" $sub "*) ;; *) refuse "'git $sub' is not allowed on a working branch." ;; esac
   [[ "$args" =~ [[:space:]](--force|--force-with-lease|-f|--amend|--no-verify|--discard-changes)[[:space:]=] ]] && refuse "'git $sub ${BASH_REMATCH[1]}' forces, rewrites, or skips a check."
